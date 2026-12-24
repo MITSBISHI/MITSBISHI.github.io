@@ -1,126 +1,162 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="A large, clear clock showing the time, time of day, day and date in English and Indian languages." />
     <title>Dementia Clock</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
-<main class="app" id="app" aria-label="Dementia clock">
+<main class="app">
     <header class="topbar">
-        <button class="icon-btn" id="langButton" type="button" aria-label="Language (default UK English)">
-            <span class="flag" aria-hidden="true">🇬🇧</span>
+        <button class="icon-btn" id="langButton" type="button" aria-haspopup="dialog" aria-label="Language" data-label="settings.language">
+            <span aria-hidden="true">🌐</span>
         </button>
 
-        <div class="topbar-spacer" aria-hidden="true"></div>
-
-        <button class="icon-btn" id="settingsButton" type="button" aria-label="Settings (press and hold to unlock if locked)">
-            <span class="gear" aria-hidden="true">⚙</span>
+        <button class="icon-btn" id="settingsButton" type="button" aria-haspopup="dialog" aria-label="Settings" data-label="settings.title">
+            <span aria-hidden="true">⚙</span>
         </button>
     </header>
 
-    <section class="clock" aria-live="polite">
-        <div class="time" id="timeText">--:--</div>
-        <div class="timeofday" id="timeOfDayText">—</div>
-        <div class="day" id="dayText">—</div>
-        <div class="date" id="dateText">—</div>
+    <section class="clock" id="clock">
+        <div class="time" id="timeText"><span id="timeMain" dir="ltr">--:--</span><span class="ampm" id="ampmText" hidden></span></div>
+        <div class="timeofday" id="timeOfDayText"></div>
+        <div class="day" id="dayText"></div>
+        <div class="date" id="dateText"></div>
     </section>
 
-    <div class="sheet-backdrop" id="backdrop" hidden></div>
-
-    <aside class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="Settings" hidden>
-        <div class="sheet-header">
-            <div class="sheet-title" id="settingsTitle">Settings</div>
-            <button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings">✕</button>
-        </div>
-
-        <div class="sheet-body">
-            <div class="row">
-                <label class="label" for="timeFormatSelect" id="timeFormatLabel">Time format</label>
-                <select class="select" id="timeFormatSelect">
-                    <option value="12">12-hour</option>
-                    <option value="24">24-hour</option>
-                </select>
-            </div>
-
-            <div class="row">
-                <label class="label" for="languageSelect" id="languageLabel">Language</label>
-                <select class="select" id="languageSelect"></select>
-            </div>
-
-            <div class="row">
-                <label class="label" for="showSeconds" id="showSecondsLabel">Show seconds</label>
-                <label class="switch">
-                    <input type="checkbox" id="showSeconds" />
-                    <span class="slider" aria-hidden="true"></span>
-                </label>
-            </div>
-
-            <div class="row">
-                <label class="label" for="showTimeOfDay" id="showTimeOfDayLabel">Show time of day</label>
-                <label class="switch">
-                    <input type="checkbox" id="showTimeOfDay" />
-                    <span class="slider" aria-hidden="true"></span>
-                </label>
-            </div>
-
-            <div class="row">
-                <label class="label" for="tvMode" id="tvModeLabel">TV mode</label>
-                <label class="switch">
-                    <input type="checkbox" id="tvMode" />
-                    <span class="slider" aria-hidden="true"></span>
-                </label>
-            </div>
-
-            <div class="row">
-                <label class="label" for="autoThemeSelect" id="autoThemeLabel">Theme</label>
-                <select class="select" id="autoThemeSelect">
-                    <option value="auto">Auto (sunrise/sunset)</option>
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                </select>
-            </div>
-
-            <div class="row">
-                <label class="label" for="useLocationTheme" id="useLocationThemeLabel">Use location for auto theme</label>
-                <label class="switch">
-                    <input type="checkbox" id="useLocationTheme" />
-                    <span class="slider" aria-hidden="true"></span>
-                </label>
-            </div>
-
-            <div class="row">
-                <label class="label" for="touchMode" id="touchModeLabel">Large touch controls</label>
-                <label class="switch">
-                    <input type="checkbox" id="touchMode" />
-                    <span class="slider" aria-hidden="true"></span>
-                </label>
-            </div>
-
-            <div class="row">
-                <label class="label" for="settingsLocked" id="settingsLockedLabel">Lock settings</label>
-                <label class="switch">
-                    <input type="checkbox" id="settingsLocked" />
-                    <span class="slider" aria-hidden="true"></span>
-                </label>
-            </div>
-
-            <div class="row">
-                <button class="danger" id="resetButton" type="button">Reset settings</button>
-            </div>
-
-            <p class="hint" id="hintText">
-                Settings are saved on this device only.
-            </p>
-
-            <p class="hint" id="lockHintText">
-                If settings are locked: press and hold the gear icon for 2 seconds.
-            </p>
-        </div>
-    </aside>
+    <noscript><p class="hint">This clock needs JavaScript to be turned on.</p></noscript>
 </main>
+
+<dialog class="sheet" id="settingsSheet" aria-labelledby="settingsTitle">
+    <div class="sheet-header">
+        <h1 class="sheet-title" id="settingsTitle" data-text="settings.title">Settings</h1>
+        <button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="sheet-body">
+        <div class="row">
+            <label class="label" for="language" data-text="settings.language">Language</label>
+            <select class="select" id="language"></select>
+        </div>
+
+        <div class="row">
+            <label class="label" for="displayMode" data-text="settings.displayMode">Display type</label>
+            <select class="select" id="displayMode">
+                <option value="standard" data-text="settings.option.standard">Standard</option>
+                <option value="oled" data-text="settings.option.oled">OLED</option>
+                <option value="eink" data-text="settings.option.eink">E-ink</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <label class="label" for="themeMode" data-text="settings.theme">Theme</label>
+            <select class="select" id="themeMode">
+                <option value="auto" data-text="settings.option.auto">Auto (sunrise/sunset)</option>
+                <option value="light" data-text="settings.option.light">Light</option>
+                <option value="dark" data-text="settings.option.dark">Dark</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <label class="label" for="country" data-text="settings.country">Country, for sunrise and sunset</label>
+            <select class="select" id="country">
+                <option value="auto" data-text="settings.option.countryAuto">Automatic (device time zone)</option>
+                <option value="fixed" data-text="settings.option.countryFixed">None (dark 7pm to 7am)</option>
+            </select>
+        </div>
+
+        <div class="row" id="cityRow" hidden>
+            <label class="label" for="city" data-text="settings.city">Nearest city</label>
+            <select class="select" id="city"></select>
+        </div>
+
+        <div class="row">
+            <label class="label" for="timeFormat" data-text="settings.timeFormat">Time format</label>
+            <select class="select" id="timeFormat">
+                <option value="12" data-text="settings.option.12h">12-hour</option>
+                <option value="24" data-text="settings.option.24h">24-hour</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <label class="label" for="showAmPm" data-text="settings.showAmPm">Show AM/PM</label>
+            <span class="switch">
+                <input type="checkbox" id="showAmPm" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <div class="row">
+            <label class="label" for="showSeconds" data-text="settings.showSeconds">Show seconds</label>
+            <span class="switch">
+                <input type="checkbox" id="showSeconds" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <div class="row">
+            <label class="label" for="showTimeOfDay" data-text="settings.showTimeOfDay">Show time of day</label>
+            <span class="switch">
+                <input type="checkbox" id="showTimeOfDay" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <div class="row">
+            <label class="label" for="tvMode" data-text="settings.tvMode">TV mode</label>
+            <span class="switch">
+                <input type="checkbox" id="tvMode" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <div class="row">
+            <label class="label" for="touchMode" data-text="settings.touchMode">Large touch controls</label>
+            <span class="switch">
+                <input type="checkbox" id="touchMode" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <div class="row">
+            <label class="label" for="keepAwake" data-text="settings.keepAwake">Keep screen on</label>
+            <span class="switch">
+                <input type="checkbox" id="keepAwake" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <div class="row">
+            <label class="label" for="settingsLocked" data-text="settings.lockSettings">Lock settings</label>
+            <span class="switch">
+                <input type="checkbox" id="settingsLocked" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <div class="row">
+            <label class="label" for="saveSettings" data-text="settings.saveSettings">Save settings and offline copy on this device</label>
+            <span class="switch">
+                <input type="checkbox" id="saveSettings" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <button class="danger" id="resetButton" type="button" data-text="settings.reset">Reset settings</button>
+
+        <p class="hint" data-text="settings.hint">Settings are saved on this device only.</p>
+        <p class="hint" data-text="settings.lockHint">If settings are locked: press and hold the gear icon for 2 seconds. With a keyboard or remote, hold Enter.</p>
+        <p class="hint"><a href="privacy.html" data-text="settings.privacy">Privacy and about</a></p>
+    </div>
+</dialog>
 
 <script type="module" src="assets/js/app.js"></script>
 </body>

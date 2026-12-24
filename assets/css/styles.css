@@ -4,6 +4,9 @@
   --muted: #222;
   --card: #f3f3f3;
   --border: #d9d9d9;
+  --control: #767676;
+  --accent: #0b57d0;
+  --on-accent: #ffffff;
 
   --btn-size: 48px;
   --radius: 16px;
@@ -20,9 +23,45 @@
   --muted: #eaeaea;
   --card: #111;
   --border: #2b2b2b;
+  --control: #8a8a8a;
+  --accent: #8ab4f8;
+  --on-accent: #000000;
+}
+
+/* The privacy page has no script, so it follows the device's own theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #000000;
+    --fg: #ffffff;
+    --muted: #eaeaea;
+    --accent: #8ab4f8;
+  }
+}
+
+/* OLED: true black, and slightly dimmer text to reduce wear */
+:root[data-display="oled"] {
+  --fg: #d6d6d6;
+  --muted: #c4c4c4;
+  --card: #000000;
+}
+
+/* E-ink: pure black and white, with nothing that relies on grey or movement */
+:root[data-display="eink"] {
+  --muted: #000000;
+  --card: #ffffff;
+  --border: #000000;
+  --control: #000000;
+  --accent: #000000;
 }
 
 * { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
 
 html, body {
   height: 100%;
@@ -33,27 +72,31 @@ html, body {
 }
 
 .app {
-  min-height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+/* The shift is only used in OLED mode. See display.js. */
+.topbar,
+.clock {
+  transform: translate(var(--shift-x, 0), var(--shift-y, 0));
 }
 
 .topbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 12px 14px;
-  gap: 10px;
-}
-
-.topbar-spacer {
-  flex: 1;
 }
 
 .icon-btn {
   width: var(--btn-size);
   height: var(--btn-size);
   border-radius: 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control);
   background: transparent;
   color: var(--fg);
   font-size: 22px;
@@ -61,12 +104,19 @@ html, body {
   place-items: center;
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .icon-btn:active { transform: scale(0.98); }
 
+/* --fit and --fit-time shrink the text when it would not fit. See time.js. */
 .clock {
+  --fit: 1;
+  --fit-time: 1;
   flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
   padding: 18px 16px 28px;
@@ -77,13 +127,21 @@ html, body {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   font-weight: 800;
-  font-size: var(--time-size);
+  font-size: calc(var(--time-size) * var(--fit) * var(--fit-time));
   line-height: 1.0;
+  white-space: nowrap;
+}
+
+.ampm {
+  margin-inline-start: 0.35em;
+  font-size: 0.4em;
+  font-weight: 700;
+  color: var(--muted);
 }
 
 .timeofday {
   margin-top: 10px;
-  font-size: var(--timeofday-size);
+  font-size: calc(var(--timeofday-size) * var(--fit));
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--fg);
@@ -91,39 +149,44 @@ html, body {
 
 .day {
   margin-top: 12px;
-  font-size: var(--day-size);
+  font-size: calc(var(--day-size) * var(--fit));
   font-weight: 700;
   color: var(--muted);
 }
 
 .date {
   margin-top: 8px;
-  font-size: var(--date-size);
+  font-size: calc(var(--date-size) * var(--fit));
   font-weight: 650;
   color: var(--muted);
 }
 
-.sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.45);
-}
-
+/* Settings */
 .sheet {
   position: fixed;
-  top: 10px;
-  right: 10px;
+  inset: 10px;
+  inset-inline-start: auto;
+  margin: 0;
+  padding: 0;
   width: min(460px, calc(100vw - 20px));
-  max-height: calc(100vh - 20px);
+  height: fit-content;
+  max-width: none;
+  max-height: calc(100% - 20px);
   overflow: auto;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg);
+  color: var(--fg);
   box-shadow: 0 16px 50px rgba(0,0,0,0.25);
+}
+
+.sheet::backdrop {
+  background: rgba(0,0,0,0.45);
 }
 
 .sheet-header {
   position: sticky;
+  z-index: 2;
   top: 0;
   display: flex;
   align-items: center;
@@ -135,6 +198,7 @@ html, body {
 
 .sheet-title {
   flex: 1;
+  margin: 0;
   font-size: 18px;
   font-weight: 800;
 }
@@ -162,10 +226,10 @@ html, body {
 }
 
 .select {
-  min-width: 170px;
+  width: 190px;
   height: 44px;
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control);
   background: var(--bg);
   color: var(--fg);
   font-size: 16px;
@@ -179,25 +243,31 @@ html, body {
   flex: none;
 }
 
+/* The real checkbox covers the switch, so the whole switch can be pressed. */
 .switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  cursor: pointer;
 }
 
 .slider {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 2px solid var(--control);
   background: var(--bg);
 }
 
 .slider::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  inset-inline-start: 2px;
   width: 26px;
   height: 26px;
   border-radius: 999px;
@@ -205,15 +275,35 @@ html, body {
   transition: transform 0.18s ease;
 }
 
+.switch input:checked + .slider {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 .switch input:checked + .slider::after {
+  background: var(--on-accent);
   transform: translateX(22px);
+}
+
+[dir="rtl"] .switch input:checked + .slider::after {
+  transform: translateX(-22px);
+}
+
+.switch input:focus-visible + .slider {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.select:disabled,
+.switch input:disabled + .slider {
+  opacity: 0.45;
 }
 
 .danger {
   width: 100%;
   height: 48px;
   border-radius: 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control);
   background: transparent;
   color: var(--fg);
   font-size: 16px;
@@ -227,6 +317,20 @@ html, body {
   font-size: 14px;
   line-height: 1.35;
   color: var(--muted);
+}
+
+.hint a,
+.page a {
+  color: var(--accent);
+}
+
+/* Privacy page */
+.page {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  font-size: 18px;
+  line-height: 1.55;
 }
 
 /* Touch mode */
@@ -255,5 +359,20 @@ html, body {
 }
 
 @media (max-width: 360px) {
-  .select { min-width: 140px; }
+  .select { width: 150px; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .slider::after { transition: none; }
+}
+
+/* E-ink: solid edges, and no shadows, see-through layers or animation */
+:root[data-display="eink"] .icon-btn,
+:root[data-display="eink"] .sheet {
+  border-width: 2px;
+  box-shadow: none;
+}
+
+:root[data-display="eink"] .sheet::backdrop { background: transparent; }
+:root[data-display="eink"] .slider::after { transition: none; }
+:root[data-display="eink"] .icon-btn:active { transform: none; }

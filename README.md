@@ -1,1 +1,46 @@
-# MITSBISHI.github.io
+# Dementia Clock
+
+A large, clear clock that shows the time, time of day, day and date in English and 19 Indian languages. It is made for people living with dementia and the people who support them.
+
+It works without internet after the first visit and uses no external libraries, fonts, analytics or services.
+
+This is a general day and date clock, not a medical device. It shows whatever time the device is set to.
+
+## Set it up
+
+1. Open the site on the device while it is connected to the internet. Wait about a minute so that it can save itself.
+2. Use the browser's **Add to Home Screen** or **Install** option to open it full screen.
+3. Press the gear to choose the language, display type and other settings.
+4. Turn on **Lock settings** to prevent accidental changes. To open locked settings, press and hold the gear for 2 seconds, or hold Enter on a keyboard or remote.
+5. Turn off the device's own auto-lock or sleep setting. **Keep screen on** helps, but not every browser supports it.
+6. Turn off the internet and reopen the clock to check that it starts offline.
+
+## Display types
+
+| Type | Use it for |
+| --- | --- |
+| Standard | Phones, tablets, computers and TVs. Light or dark, or automatic by sunrise and sunset. |
+| OLED | OLED screens. Always black, with slightly dimmer text that moves a few pixels every two minutes to reduce burn-in. |
+| E-ink | E-readers and e-ink monitors. Always black on white, with no seconds, greys or animation. |
+
+The clock works anywhere in the world. It shows the time the device is set to, so set the right time zone on the device itself.
+
+For the automatic light and dark theme, sunrise and sunset are calculated on the device. By default they go by the device's time zone. In a large country, choose the country and nearest city in settings for better accuracy. Location is never requested.
+
+## Limitations
+
+- The browser must support JavaScript modules and the `<dialog>` element. Older e-readers and TVs may not.
+- By time zone alone, sunrise can be out by an hour or more in places far from the zone's main city.
+- Some devices lack fonts for certain Indian scripts. Check the chosen language on the device itself.
+- The translations need checking by fluent speakers. Text that has no translation appears in English.
+- Bodo and Manipuri are hidden until their days, months and times of day are translated.
+
+## Making changes
+
+There is no build step. Serve the folder with any web server, for example `python3 -m http.server`, and open `http://localhost:8000`.
+
+- **Tests:** run `node --test` (Node 22.7 or later, nothing to install).
+- **New files:** add every file the clock needs to the list in `sw.js`, or it will be missing offline.
+- **English text:** edit `assets/js/english.js`. Other languages are in `config/languages`.
+- **Places:** `assets/js/places.js` is made by `tools/build_places.py` from public domain data. Edit the script, not the file.
+- **Updates:** devices look for changes every six hours and switch over at about 3am, or when the page is hidden.
