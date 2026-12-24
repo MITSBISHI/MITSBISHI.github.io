@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { ENGLISH } from "../assets/js/english.js";
 import { LANGUAGES } from "../assets/js/i18n.js";
 import { DEFAULTS, isLanguageLocked, menuLanguage, normaliseConfig, usesWesternDigits } from "../assets/js/config.js";
-import { formatTime, formatDate, formatDay, getTimeOfDay } from "../assets/js/time_formatters.js";
+import { formatTime, formatDate, formatDay } from "../assets/js/time_formatters.js";
+import { partOfDay, partStarts } from "../assets/js/day_parts.js";
 import { COUNTRY_CODES, citiesIn, findPlace, largestCity } from "../assets/js/place.js";
 import { isNight } from "../assets/js/sun.js";
 import { pixelShift, resolveTheme } from "../assets/js/display.js";
@@ -47,9 +48,45 @@ test("times are right either side of the UK clock changes", () => {
   assert.equal(at("2026-10-25T01:00:00Z"), "01:00");
 });
 
-test("times of day change at 5am, noon, 5pm and 9pm", () => {
-  const names = [4, 5, 11, 12, 16, 17, 20, 21].map((h) => getTimeOfDay(new Date(2026, 0, 5, h), en));
-  assert.deepEqual(names, ["Night", "Morning", "Morning", "Afternoon", "Afternoon", "Evening", "Evening", "Night"]);
+const starts = (month, day, place) =>
+  Object.values(partStarts({ partTimes: "auto" }, new Date(2026, month - 1, day, 12), place));
+const parts = (starts, hours) => hours.map((h) => partOfDay(new Date(2026, 0, 5, h), starts));
+
+test("without a place, times of day change at 5am, noon, 5pm and 9pm", () => {
+  const fixed = partStarts(normaliseConfig({ country: "fixed" }), new Date(2026, 0, 5));
+  assert.deepEqual(parts(fixed, [4, 5, 11, 12, 16, 17, 20, 21]),
+    ["night", "morning", "morning", "afternoon", "afternoon", "evening", "evening", "night"]);
+});
+
+test("morning follows sunrise and evening follows sunset, within limits", () => {
+  const near = (actual, expected) => {
+    const minutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+    actual.forEach((t, i) => assert.ok(Math.abs(minutes(t) - minutes(expected[i])) <= 5, `${actual} is not near ${expected}`));
+  };
+  const london = [51.5, -0.1];
+  near(starts(12, 24, london), ["08:05", "12:00", "16:00", "21:00"]);
+  near(starts(6, 21, london), ["05:00", "12:00", "18:00", "21:51"]);
+  // Published times: sunrise 06:03 and sunset 18:13 on 20 March.
+  near(starts(3, 20, london), ["06:03", "12:00", "18:00", "21:00"]);
+});
+
+test("places where the sun does not rise or set still have all four parts", () => {
+  const tromso = [69.6, 19];
+  assert.deepEqual(starts(12, 24, tromso), ["09:00", "12:00", "16:00", "21:00"]);
+  assert.deepEqual(starts(6, 21, tromso), ["05:00", "12:00", "18:00", "22:00"]);
+});
+
+test("chosen start times are used in any order, even with night after midnight", () => {
+  const own = partStarts(normaliseConfig({ partTimes: "own", morningStart: "07:30", nightStart: "00:30" }), new Date());
+  assert.equal(partOfDay(new Date(2026, 0, 5, 0, 29), own), "evening");
+  assert.equal(partOfDay(new Date(2026, 0, 5, 0, 30), own), "night");
+  assert.equal(partOfDay(new Date(2026, 0, 5, 7, 29), own), "night");
+  assert.equal(partOfDay(new Date(2026, 0, 5, 7, 30), own), "morning");
+});
+
+test("a damaged start time goes back to its default", () => {
+  const cfg = normaliseConfig({ morningStart: "25:00", eveningStart: "", nightStart: 9, afternoonStart: "13:00" });
+  assert.deepEqual([cfg.morningStart, cfg.eveningStart, cfg.nightStart, cfg.afternoonStart], ["05:00", "17:00", "21:00", "13:00"]);
 });
 
 for (const code of LANGUAGES) {

@@ -1,5 +1,6 @@
 import { usesWesternDigits } from "./config.js";
-import { formatTime, formatDay, formatDate, getTimeOfDay, partOfDay } from "./time_formatters.js";
+import { partOfDay, partStarts } from "./day_parts.js";
+import { formatTime, formatDay, formatDate } from "./time_formatters.js";
 
 // Only touch the page when the words change. This matters most for e-ink.
 function setText(el, text) {
@@ -77,6 +78,7 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
   function render(now) {
     const cfg = getConfig();
     const westernDigits = usesWesternDigits(cfg);
+    const part = partOfDay(now, partStarts(cfg, now));
     const { time, ampm } = formatTime(now, {
       timeFormat: cfg.timeFormat,
       showAmPm: cfg.showAmPm,
@@ -87,13 +89,13 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
 
     let changed = setText(els.timeMain, time);
     changed = setText(els.ampm, ampm) || changed;
-    changed = setText(els.timeOfDayText, getTimeOfDay(now, i18n)) || changed;
+    changed = setText(els.timeOfDayText, i18n.t(`timeofday.${part}`)) || changed;
     changed = setText(els.day, formatDay(now, i18n)) || changed;
     changed = setText(els.date, formatDate(now, i18n, westernDigits)) || changed;
     els.ampm.hidden = !ampm;
     els.timeOfDay.hidden = !cfg.showTimeOfDay && cfg.layout !== "simple";
     els.date.hidden = !cfg.showDate;
-    els.clock.dataset.part = partOfDay(now);
+    els.clock.dataset.part = part;
 
     const shape = [
       time.length, ampm, cfg.showTimeOfDay, cfg.showDate, cfg.tvMode, cfg.displayMode, i18n.getLanguage(),

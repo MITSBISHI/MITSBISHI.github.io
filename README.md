@@ -25,7 +25,18 @@ This is a general day and date clock, not a medical device. It shows whatever ti
 
 In the first two, the gear and globe hide after 10 seconds. Touch the screen, move the mouse or press a key to bring them back.
 
-The pictures mark the part of the day, not the weather or sunset: morning from 5am, afternoon from noon, evening from 5pm and night from 9pm. They have not been tested with people who have dementia, so check that they make sense to the person using the clock.
+The word and picture for the part of the day follow the sun, using the place under the globe:
+
+| Part | Starts | Limits |
+| --- | --- | --- |
+| Morning | Sunrise | 5am to 9am |
+| Afternoon | Noon | |
+| Evening | Sunset | 4pm to 6pm |
+| Night | Half an hour after sunset | 9pm to 10pm |
+
+The limits keep the words sensible in midsummer and midwinter. To use other times, set **Times of day** to **Set my own**. If no place is known, the parts start at 5am, noon, 5pm and 9pm.
+
+The pictures have not been tested with people who have dementia, so check that they make sense to the person using the clock.
 
 **Show date**, in settings, can be turned off. In the large layout, the other lines then grow to fill the space on wide screens. On an upright phone they already reach both sides, so they stay the same size. The day of the week stays.
 
@@ -41,7 +52,7 @@ The pictures mark the part of the day, not the weather or sunset: morning from 5
 
 The clock works anywhere in the world. It shows the time the device is set to, so set the right time zone on the device itself.
 
-For the automatic light and dark theme, sunrise and sunset are calculated on the device. By default they go by the device's time zone. In a large country, choose the country and nearest city from the globe button for better accuracy. Location is never requested.
+For the parts of the day and the automatic light and dark theme, sunrise and sunset are calculated on the device. By default they go by the device's time zone. In a large country, choose the country and nearest city from the globe button for better accuracy. Location is never requested.
 
 ## Limitations
 

@@ -98,7 +98,7 @@
             <select class="select" id="city"></select>
         </div>
 
-        <p class="hint" id="placeHint" data-text="settings.placeHint" hidden>Country and city only matter when the display type is Standard and the theme is Auto.</p>
+        <p class="hint" id="placeHint" data-text="settings.placeHint" hidden>Country and city only matter when the theme or the times of day follow sunrise and sunset.</p>
     </div>
 </dialog>
 
@@ -166,6 +166,34 @@
                 <input type="checkbox" id="showTimeOfDay" role="switch" />
                 <span class="slider" aria-hidden="true"></span>
             </span>
+        </div>
+
+        <div class="row">
+            <label class="label" for="partTimes" data-text="settings.partTimes">Times of day</label>
+            <select class="select" id="partTimes">
+                <option value="auto" data-text="settings.option.partTimesAuto">Follow sunrise and sunset</option>
+                <option value="own" data-text="settings.option.partTimesOwn">Set my own</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <label class="label" for="morningStart" data-text="settings.morningStart">Morning starts</label>
+            <input class="select" id="morningStart" type="time" required />
+        </div>
+
+        <div class="row">
+            <label class="label" for="afternoonStart" data-text="settings.afternoonStart">Afternoon starts</label>
+            <input class="select" id="afternoonStart" type="time" required />
+        </div>
+
+        <div class="row">
+            <label class="label" for="eveningStart" data-text="settings.eveningStart">Evening starts</label>
+            <input class="select" id="eveningStart" type="time" required />
+        </div>
+
+        <div class="row">
+            <label class="label" for="nightStart" data-text="settings.nightStart">Night starts</label>
+            <input class="select" id="nightStart" type="time" required />
         </div>
 
         <div class="row">
