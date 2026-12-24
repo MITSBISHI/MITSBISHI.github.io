@@ -1,4 +1,5 @@
-import { formatTime, formatDay, formatDate, getTimeOfDay } from "./time_formatters.js";
+import { usesWesternDigits } from "./config.js";
+import { formatTime, formatDay, formatDate, getTimeOfDay, partOfDay } from "./time_formatters.js";
 
 // Only touch the page when the words change. This matters most for e-ink.
 function setText(el, text) {
@@ -15,9 +16,8 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
 
   // Shrinks the clock when it would run off the screen. While the layout stays
   // the same it only ever shrinks, so the size does not wobble as digits change.
-  function fit(shape) {
-    if (shape !== lastShape) {
-      lastShape = shape;
+  function fitClassic(isNew) {
+    if (isNew) {
       fitTime = 1;
       els.clock.style.setProperty("--fit", 1);
       els.clock.style.setProperty("--fit-time", 1);
@@ -43,28 +43,67 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
     }
   }
 
+  // Makes the four lines as large as the screen allows. Sizes are set again only
+  // when the layout or words change. As the time ticks, it can only shrink.
+  function fitLarge(isNew) {
+    const width = els.clock.clientWidth * 0.93;
+    const height = els.clock.clientHeight * 0.94;
+    const lines = [...els.clock.children].filter((el) => getComputedStyle(el).display !== "none");
+
+    if (!isNew) {
+      for (const el of lines) {
+        if (el.offsetWidth > width) {
+          const now = parseFloat(getComputedStyle(el).fontSize);
+          el.style.setProperty("--line", `${(now * width * 0.98) / el.offsetWidth}px`);
+        }
+      }
+      return;
+    }
+
+    // Measure once at a known size, then work the rest out without touching the page.
+    const unit = 100;
+    els.clock.style.setProperty("--unit", `${unit}px`);
+    for (const el of els.clock.children) el.style.removeProperty("--line");
+    const sizes = lines.map((el) => ({
+      el, w: el.offsetWidth / unit, h: el.offsetHeight / unit, font: parseFloat(getComputedStyle(el).fontSize) / unit
+    }));
+    const shrink = (line, size) => Math.min(1, width / (line.w * size));
+
+    let size = height;
+    while (size > 1 && sizes.reduce((sum, l) => sum + l.h * size * shrink(l, size), 0) > height) size *= 0.98;
+    for (const line of sizes) line.el.style.setProperty("--line", `${line.font * size * shrink(line, size)}px`);
+  }
+
   function render(now) {
     const cfg = getConfig();
+    const westernDigits = usesWesternDigits(cfg);
     const { time, ampm } = formatTime(now, {
       timeFormat: cfg.timeFormat,
       showAmPm: cfg.showAmPm,
       showSeconds: cfg.showSeconds && cfg.displayMode !== "eink",
+      westernDigits,
       i18n
     });
 
     let changed = setText(els.timeMain, time);
     changed = setText(els.ampm, ampm) || changed;
-    changed = setText(els.timeOfDay, getTimeOfDay(now, i18n)) || changed;
+    changed = setText(els.timeOfDayText, getTimeOfDay(now, i18n)) || changed;
     changed = setText(els.day, formatDay(now, i18n)) || changed;
-    changed = setText(els.date, formatDate(now, i18n)) || changed;
+    changed = setText(els.date, formatDate(now, i18n, westernDigits)) || changed;
     els.ampm.hidden = !ampm;
-    els.timeOfDay.hidden = !cfg.showTimeOfDay;
+    els.timeOfDay.hidden = !cfg.showTimeOfDay && cfg.layout !== "simple";
+    els.clock.dataset.part = partOfDay(now);
 
     const shape = [
       time.length, ampm, cfg.showTimeOfDay, cfg.tvMode, cfg.displayMode, i18n.getLanguage(),
-      window.innerWidth, window.innerHeight
+      cfg.layout, westernDigits, window.innerWidth, window.innerHeight,
+      ...(cfg.layout === "classic" ? [] : [els.day.textContent, els.timeOfDayText.textContent, els.date.textContent])
     ].join("|");
-    if (changed || shape !== lastShape) fit(shape);
+    if (!changed && shape === lastShape) return;
+    const isNew = shape !== lastShape;
+    lastShape = shape;
+    if (cfg.layout === "classic") fitClassic(isNew);
+    else fitLarge(isNew);
   }
 
   function tick() {
@@ -86,6 +125,11 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
   document.addEventListener("visibilitychange", tick);
   window.addEventListener("pageshow", tick);
   window.addEventListener("resize", tick);
+  // A font that has just loaded can be wider or taller than the one it replaces.
+  document.fonts?.addEventListener?.("loadingdone", () => {
+    lastShape = "";
+    tick();
+  });
 
   return { refresh: tick };
 }

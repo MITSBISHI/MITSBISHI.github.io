@@ -4,11 +4,13 @@ import { largestCity } from "./place.js";
 import { startClock } from "./time.js";
 import { applyDisplay } from "./display.js";
 import { createSettings } from "./settings.js";
+import { hideButtonsWhenIdle } from "./idle.js";
 import { createWakeLock } from "./wakelock.js";
 import { keepOfflineCopy, removeOfflineCopy, updateIsDue } from "./offline.js";
 
 let config = loadConfig();
 let savedOk = true;
+let languageQueue = Promise.resolve();
 
 const clockI18n = createI18n();
 const menuI18n = createI18n(); // Buttons and menus can be in another language.
@@ -35,7 +37,8 @@ const clock = startClock({
     time: document.getElementById("timeText"),
     timeMain: document.getElementById("timeMain"),
     ampm: document.getElementById("ampmText"),
-    timeOfDay: document.getElementById("timeOfDayText"),
+    timeOfDay: document.getElementById("timeOfDay"),
+    timeOfDayText: document.getElementById("timeOfDayText"),
     day: document.getElementById("dayText"),
     date: document.getElementById("dateText")
   },
@@ -44,7 +47,7 @@ const clock = startClock({
   onMinute
 });
 
-let languageQueue = Promise.resolve();
+hideButtonsWhenIdle();
 await loadLanguages(() => config);
 applyAll();
 

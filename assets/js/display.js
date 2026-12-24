@@ -21,6 +21,7 @@ export function pixelShift(config, now) {
 
 export function applyDisplay(config, now) {
   const root = document.documentElement;
+  root.dataset.layout = config.layout;
   root.dataset.display = config.displayMode;
   root.dataset.theme = resolveTheme(config, now);
   root.dataset.touch = String(config.touchMode);

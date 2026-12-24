@@ -1,3 +1,17 @@
+/* Noto fonts, stored with the clock so that every language works offline. Licence: assets/fonts/OFL.txt */
+@font-face { font-family: "Noto Clock Latin"; src: url("../fonts/noto-sans-latin.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Gujarati"; src: url("../fonts/noto-sans-gujarati.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Devanagari"; src: url("../fonts/noto-sans-devanagari.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Bengali"; src: url("../fonts/noto-sans-bengali.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Telugu"; src: url("../fonts/noto-sans-telugu.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Tamil"; src: url("../fonts/noto-sans-tamil.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Kannada"; src: url("../fonts/noto-sans-kannada.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Oriya"; src: url("../fonts/noto-sans-oriya.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Gurmukhi"; src: url("../fonts/noto-sans-gurmukhi.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Malayalam"; src: url("../fonts/noto-sans-malayalam.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Arabic"; src: url("../fonts/noto-sans-arabic.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Noto Clock Nastaliq"; src: url("../fonts/noto-nastaliq-urdu.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 :root {
   --bg: #ffffff;
   --fg: #000000;
@@ -7,6 +21,7 @@
   --control: #767676;
   --accent: #0b57d0;
   --on-accent: #ffffff;
+  --sun: #ffb800;
 
   --btn-size: 48px;
   --radius: 16px;
@@ -26,6 +41,7 @@
   --control: #8a8a8a;
   --accent: #8ab4f8;
   --on-accent: #000000;
+  --sun: #ffc933;
 }
 
 /* The privacy page has no script, so it follows the device's own theme. */
@@ -43,6 +59,7 @@
   --fg: #d6d6d6;
   --muted: #c4c4c4;
   --card: #000000;
+  --sun: #d9a520;
 }
 
 /* E-ink: pure black and white, with nothing that relies on grey or movement */
@@ -52,6 +69,7 @@
   --border: #000000;
   --control: #000000;
   --accent: #000000;
+  --sun: #ffffff;
 }
 
 * { box-sizing: border-box; }
@@ -68,10 +86,17 @@ html, body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial,
+    /* Only used, and only loaded, for scripts the device has no font for */
+    "Noto Clock Gujarati", "Noto Clock Devanagari", "Noto Clock Bengali",
+    "Noto Clock Telugu", "Noto Clock Tamil", "Noto Clock Kannada",
+    "Noto Clock Oriya", "Noto Clock Gurmukhi", "Noto Clock Malayalam",
+    "Noto Clock Arabic",
+    sans-serif;
 }
 
 .app {
+  position: relative;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -111,7 +136,7 @@ html, body {
 
 .icon-btn:active { transform: scale(0.98); }
 
-/* --fit and --fit-time shrink the text when it would not fit. See time.js. */
+/* Classic layout. --fit and --fit-time shrink the text when it would not fit. See time.js. */
 .clock {
   --fit: 1;
   --fit-time: 1;
@@ -160,6 +185,92 @@ html, body {
   font-weight: 650;
   color: var(--muted);
 }
+
+/* Classic keeps the time first, and has no picture. */
+:root[data-layout="classic"] .time { order: -2; }
+:root[data-layout="classic"] .timeofday { order: -1; }
+
+/* Large layouts: four lines that fill the screen. time.js sets --unit and --line. */
+:root:not([data-layout="classic"]) .clock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 0;
+  font-family: "Noto Clock Latin", sans-serif;
+}
+
+:root:not([data-layout="classic"]) .clock > * {
+  flex: none;
+  margin: 0;
+  font-size: var(--line, calc(var(--unit, 10vh) * var(--share)));
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: var(--fg);
+}
+
+:root:not([data-layout="classic"]) .day,
+:root:not([data-layout="classic"]) .timeofday { --share: 1; }
+:root:not([data-layout="classic"]) .time { --share: 1.75; line-height: 1; }
+:root:not([data-layout="classic"]) .date { --share: 0.68; }
+:root:not([data-layout="classic"]) .ampm { color: var(--fg); }
+
+:root:not([data-layout="classic"]) .timeofday {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+}
+
+:root[data-layout="simple"] .timeofday { flex-direction: column; gap: 0; }
+:root[data-layout="simple"] .time,
+:root[data-layout="simple"] .date { display: none; }
+
+/* Each script's font comes after the Latin one, which has 0 to 9 and the colon. */
+:root:not([data-layout="classic"]) .clock:is(:lang(gu)) { font-family: "Noto Clock Latin", "Noto Clock Gujarati", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(hi), :lang(mr), :lang(sa), :lang(ne), :lang(kok), :lang(mai), :lang(doi)) { font-family: "Noto Clock Latin", "Noto Clock Devanagari", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(bn), :lang(as)) { font-family: "Noto Clock Latin", "Noto Clock Bengali", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(te)) { font-family: "Noto Clock Latin", "Noto Clock Telugu", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(ta)) { font-family: "Noto Clock Latin", "Noto Clock Tamil", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(kn)) { font-family: "Noto Clock Latin", "Noto Clock Kannada", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(or)) { font-family: "Noto Clock Latin", "Noto Clock Oriya", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(pa)) { font-family: "Noto Clock Latin", "Noto Clock Gurmukhi", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(ml)) { font-family: "Noto Clock Latin", "Noto Clock Malayalam", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(sd)) { font-family: "Noto Clock Latin", "Noto Clock Arabic", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(ur), :lang(ks)) { font-family: "Noto Clock Latin", "Noto Clock Nastaliq", sans-serif; }
+:root:not([data-layout="classic"]) .clock:is(:lang(ur), :lang(ks)) > :not(.time) { line-height: 1.9; }
+
+.picture {
+  display: none;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:root[data-layout="simple"] .picture { width: 2.3em; height: 2.3em; }
+.picture .sun { fill: var(--sun); }
+.picture .wall { fill: var(--bg); }
+.picture .star { fill: var(--fg); stroke: none; }
+
+:root:not([data-layout="classic"]) .clock[data-part="morning"] .picture[data-part="morning"],
+:root:not([data-layout="classic"]) .clock[data-part="afternoon"] .picture[data-part="afternoon"],
+:root:not([data-layout="classic"]) .clock[data-part="evening"] .picture[data-part="evening"],
+:root:not([data-layout="classic"]) .clock[data-part="night"] .picture[data-part="night"] { display: block; }
+
+/* The buttons sit over the large layouts, and hide when nobody is using them. */
+:root:not([data-layout="classic"]) .topbar { position: relative; z-index: 1; pointer-events: none; }
+:root:not([data-layout="classic"]) .icon-btn { background: var(--bg); }
+:root:not([data-layout="classic"]) .topbar .icon-btn { pointer-events: auto; }
+:root[data-idle="true"]:not([data-layout="classic"]) .topbar .icon-btn { opacity: 0; pointer-events: none; }
 
 /* Settings */
 .sheet {

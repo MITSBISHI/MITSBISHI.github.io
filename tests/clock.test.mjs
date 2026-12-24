@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ENGLISH } from "../assets/js/english.js";
 import { LANGUAGES } from "../assets/js/i18n.js";
-import { DEFAULTS, isLanguageLocked, menuLanguage, normaliseConfig } from "../assets/js/config.js";
+import { DEFAULTS, isLanguageLocked, menuLanguage, normaliseConfig, usesWesternDigits } from "../assets/js/config.js";
 import { formatTime, formatDate, formatDay, getTimeOfDay } from "../assets/js/time_formatters.js";
 import { COUNTRY_CODES, citiesIn, findPlace, largestCity } from "../assets/js/place.js";
 import { isNight } from "../assets/js/sun.js";
@@ -139,6 +139,20 @@ test("language and place lock only when both locks are on", () => {
   assert.equal(locked(true, false), false);
   assert.equal(locked(false, true), false);
   assert.equal(isLanguageLocked(DEFAULTS), false);
+});
+
+test("Tamil starts with 0 to 9, other languages with their own numerals, and either can be chosen", () => {
+  const western = (language, digits) => usesWesternDigits(normaliseConfig({ language, digits }));
+  assert.deepEqual([western("ta"), western("ta", "own"), western("gu"), western("gu", "western")], [true, false, false, true]);
+  const date = new Date(2026, 11, 24, 10, 35);
+  assert.equal(formatTime(date, { timeFormat: "12", i18n: i18nFor("gu") }).time, "૧૦:૩૫");
+  assert.equal(formatTime(date, { timeFormat: "12", i18n: i18nFor("gu"), westernDigits: true }).time, "10:35");
+  assert.equal(formatDate(date, i18nFor("gu"), true), "24 ડિસેમ્બર 2026");
+});
+
+test("AM/PM turns off once for older saved clocks, and is then left alone", () => {
+  assert.equal(normaliseConfig({ schemaVersion: 3, showAmPm: true }).showAmPm, false);
+  assert.equal(normaliseConfig({ schemaVersion: 4, showAmPm: true }).showAmPm, true);
 });
 
 test("an unknown country or city falls back to something that works", () => {
