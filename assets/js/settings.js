@@ -1,3 +1,4 @@
+import { isLanguageLocked } from "./config.js";
 import { ENGLISH } from "./english.js";
 import { LANGUAGES } from "./i18n.js";
 import { citiesIn, COUNTRY_CODES } from "./place.js";
@@ -5,7 +6,8 @@ import { citiesIn, COUNTRY_CODES } from "./place.js";
 const HOLD_MS = 2000;
 const CONTROLS = [
   "timeFormat", "showAmPm", "showSeconds", "showTimeOfDay", "language", "settingsLanguage", "displayMode", "themeMode",
-  "country", "city", "tvMode", "touchMode", "keepAwake", "settingsLocked", "saveSettings"
+  "country", "city", "tvMode", "touchMode", "keepAwake", "settingsLocked", "languageLocked",
+  "saveSettings"
 ];
 
 export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI18n }) {
@@ -59,6 +61,7 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     controls.themeMode.disabled = cfg.displayMode !== "standard";
     controls.country.disabled = cfg.displayMode !== "standard" || cfg.themeMode !== "auto";
     controls.city.disabled = controls.country.disabled;
+    controls.languageLocked.disabled = !cfg.settingsLocked;
     byId("placeHint").hidden = !controls.country.disabled;
   }
 
@@ -96,45 +99,9 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     focusEl.focus();
   }
 
-  for (const [sheet, closeButton] of [[settingsSheet, "closeSettings"], [languageSheet, "closeLanguage"]]) {
-    byId(closeButton).addEventListener("click", () => sheet.close());
-    sheet.addEventListener("click", (e) => {
-      if (e.target === sheet) sheet.close(); // The area outside the panel.
-    });
-  }
-
-  // Language and place stay available when the other settings are locked.
-  byId("langButton").addEventListener("click", () => open(languageSheet, controls.language));
-
-  // When locked, the settings button must be held down for two seconds.
-  const button = byId("settingsButton");
-  let holdTimer = null;
-  // After a long press opens the panel, letting go must not press whatever is now under the finger.
+  // After a long press opens a panel, letting go must not press whatever is now under the finger.
   let held = false;
   let ignoreClicksUntil = 0;
-
-  const cancelHold = () => clearTimeout(holdTimer);
-
-  function startHold() {
-    cancelHold();
-    if (!getConfig().settingsLocked) return;
-    holdTimer = setTimeout(() => {
-      held = true;
-      open(settingsSheet, byId("closeSettings"));
-    }, HOLD_MS);
-  }
-
-  button.addEventListener("click", () => {
-    if (!getConfig().settingsLocked) open(settingsSheet, byId("closeSettings"));
-  });
-  button.addEventListener("pointerdown", startHold);
-  button.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && !e.repeat) startHold();
-  });
-  for (const type of ["pointerup", "pointercancel", "pointerleave", "keyup", "blur"]) {
-    button.addEventListener(type, cancelHold);
-  }
-  button.addEventListener("contextmenu", (e) => e.preventDefault());
 
   function released() {
     if (!held) return;
@@ -145,12 +112,49 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     window.addEventListener(type, released, true);
   }
   window.addEventListener("blur", released); // Not capturing: only when the whole window loses focus.
-  settingsSheet.addEventListener("click", (e) => {
-    if (held || performance.now() < ignoreClicksUntil) {
-      e.preventDefault();
-      e.stopPropagation();
+
+  for (const [sheet, closeButton] of [[settingsSheet, "closeSettings"], [languageSheet, "closeLanguage"]]) {
+    sheet.addEventListener("click", (e) => {
+      if (held || performance.now() < ignoreClicksUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet) sheet.close(); // The area outside the panel.
+    });
+    byId(closeButton).addEventListener("click", () => sheet.close());
+  }
+
+  // A press opens the panel. When locked, the button must be held down for two seconds.
+  function wireOpenButton(button, isLocked, openPanel) {
+    let timer = null;
+    const cancel = () => clearTimeout(timer);
+
+    function startHold() {
+      cancel();
+      if (!isLocked(getConfig())) return;
+      timer = setTimeout(() => {
+        held = true;
+        openPanel();
+      }, HOLD_MS);
     }
-  }, true);
+
+    button.addEventListener("click", () => {
+      if (!isLocked(getConfig())) openPanel();
+    });
+    button.addEventListener("pointerdown", startHold);
+    button.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && !e.repeat) startHold();
+    });
+    for (const type of ["pointerup", "pointercancel", "pointerleave", "keyup", "blur"]) {
+      button.addEventListener(type, cancel);
+    }
+    button.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  wireOpenButton(byId("settingsButton"), (cfg) => cfg.settingsLocked, () => open(settingsSheet, byId("closeSettings")));
+  wireOpenButton(byId("langButton"), isLanguageLocked, () => open(languageSheet, controls.language));
 
   return { showValues, showLabels, isOpen: () => settingsSheet.open || languageSheet.open };
 }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ENGLISH } from "../assets/js/english.js";
 import { LANGUAGES } from "../assets/js/i18n.js";
-import { DEFAULTS, menuLanguage, normaliseConfig } from "../assets/js/config.js";
+import { DEFAULTS, isLanguageLocked, menuLanguage, normaliseConfig } from "../assets/js/config.js";
 import { formatTime, formatDate, formatDay, getTimeOfDay } from "../assets/js/time_formatters.js";
 import { COUNTRY_CODES, citiesIn, findPlace, largestCity } from "../assets/js/place.js";
 import { isNight } from "../assets/js/sun.js";
@@ -131,6 +131,14 @@ test("menus follow the clock language unless another is chosen", () => {
   assert.equal(menuLanguage(normaliseConfig({ language: "gu" })), "gu");
   assert.equal(menuLanguage(normaliseConfig({ language: "gu", settingsLanguage: "en" })), "en");
   assert.equal(menuLanguage(normaliseConfig({ language: "gu", settingsLanguage: "xx" })), "gu");
+});
+
+test("language and place lock only when both locks are on", () => {
+  const locked = (settingsLocked, languageLocked) => isLanguageLocked(normaliseConfig({ settingsLocked, languageLocked }));
+  assert.equal(locked(true, true), true);
+  assert.equal(locked(true, false), false);
+  assert.equal(locked(false, true), false);
+  assert.equal(isLanguageLocked(DEFAULTS), false);
 });
 
 test("an unknown country or city falls back to something that works", () => {

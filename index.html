@@ -161,6 +161,14 @@
         </div>
 
         <div class="row">
+            <label class="label" for="languageLocked" data-text="settings.lockLanguage">Lock language and place too</label>
+            <span class="switch">
+                <input type="checkbox" id="languageLocked" role="switch" />
+                <span class="slider" aria-hidden="true"></span>
+            </span>
+        </div>
+
+        <div class="row">
             <label class="label" for="saveSettings" data-text="settings.saveSettings">Save settings and offline copy on this device</label>
             <span class="switch">
                 <input type="checkbox" id="saveSettings" role="switch" />
@@ -172,7 +180,7 @@
 
         <p class="hint" data-text="settings.hint">Settings are saved on this device only.</p>
         <p class="hint" data-text="settings.lockHint">If settings are locked: press and hold the gear icon for 2 seconds. With a keyboard or remote, hold Enter.</p>
-        <p class="hint" data-text="settings.lockScope">Language and place stay available from the globe button, even when settings are locked.</p>
+        <p class="hint" data-text="settings.lockScope">The globe button for language and place still works when settings are locked, unless you lock it too. Then hold it for 2 seconds in the same way.</p>
         <p class="hint"><a href="privacy.html" data-text="settings.privacy">Privacy and about</a></p>
     </div>
 </dialog>

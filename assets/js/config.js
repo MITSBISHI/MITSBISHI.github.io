@@ -20,6 +20,7 @@ export const DEFAULTS = Object.freeze({
   touchMode: false,
   keepAwake: true,
   settingsLocked: false,
+  languageLocked: false,
   saveSettings: true
 });
 
@@ -60,6 +61,11 @@ export function loadConfig() {
 /** The language for buttons and menus, which can differ from the clock's. */
 export function menuLanguage(cfg) {
   return cfg.settingsLanguage === "same" ? cfg.language : cfg.settingsLanguage;
+}
+
+/** Language and place are only locked along with the other settings. */
+export function isLanguageLocked(cfg) {
+  return cfg.settingsLocked && cfg.languageLocked;
 }
 
 /** Returns true if the settings will survive a reload. */
