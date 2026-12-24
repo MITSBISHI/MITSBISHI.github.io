@@ -1,14 +1,5 @@
 // Works out whether the sun is up, on the device, so no location or internet is needed.
 
-const REGIONS = {
-  south: [51.5, -0.13],
-  midlands: [52.48, -1.9],
-  north: [54.0, -1.9],
-  scotland: [56.2, -3.9],
-  wales: [52.3, -3.7],
-  ni: [54.6, -6.6]
-};
-
 const RAD = Math.PI / 180;
 
 /** Height of the sun above the horizon, in degrees (accurate to a small fraction of a degree). */
@@ -30,8 +21,8 @@ export function sunElevation(date, lat, lon) {
   ) / RAD;
 }
 
-export function isNight(date, region) {
-  const place = REGIONS[region];
+/** place is [latitude, longitude]. Without one, night is 7pm to 7am. */
+export function isNight(date, place) {
   if (!place) {
     const h = date.getHours();
     return h >= 19 || h < 7;

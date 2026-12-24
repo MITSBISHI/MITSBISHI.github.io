@@ -1,5 +1,6 @@
 import { loadConfig, saveConfig, resetConfig } from "./config.js";
 import { createI18n } from "./i18n.js";
+import { largestCity } from "./place.js";
 import { startClock } from "./time.js";
 import { applyDisplay } from "./display.js";
 import { createSettings } from "./settings.js";
@@ -72,6 +73,7 @@ async function changeSetting(key, value) {
   }
 
   config = { ...config, [key]: value };
+  if (key === "country") config.city = largestCity(value);
   savedOk = saveConfig(config);
 
   if (key === "saveSettings") {

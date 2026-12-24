@@ -1,10 +1,11 @@
+import { findPlace } from "./place.js";
 import { isNight } from "./sun.js";
 
 export function resolveTheme(config, now) {
   if (config.displayMode === "oled") return "dark";
   if (config.displayMode === "eink") return "light";
   if (config.themeMode !== "auto") return config.themeMode;
-  return isNight(now, config.region) ? "dark" : "light";
+  return isNight(now, findPlace(config)) ? "dark" : "light";
 }
 
 // OLED screens can keep a faint mark of anything that never moves, so the whole

@@ -1,3 +1,5 @@
+import { citiesIn, largestCity, COUNTRY_CODES } from "./place.js";
+
 const STORAGE_KEY = "dementiaClockConfig";
 const SCHEMA_VERSION = 3;
 
@@ -10,7 +12,8 @@ export const DEFAULTS = Object.freeze({
   language: "en",
   displayMode: "standard",
   themeMode: "auto",
-  region: "midlands",
+  country: "auto",
+  city: "",
   tvMode: false,
   touchMode: false,
   keepAwake: true,
@@ -22,7 +25,7 @@ const CHOICES = {
   timeFormat: ["12", "24"],
   displayMode: ["standard", "oled", "eink"],
   themeMode: ["auto", "light", "dark"],
-  region: ["south", "midlands", "north", "scotland", "wales", "ni", "fixed"]
+  country: ["auto", "fixed", ...COUNTRY_CODES]
 };
 
 /** Returns a complete, valid config whatever was saved. Unknown keys are dropped. */
@@ -36,6 +39,7 @@ export function normaliseConfig(saved) {
       cfg[key] = value;
     }
   }
+  if (!citiesIn(cfg.country).has(cfg.city)) cfg.city = largestCity(cfg.country);
   cfg.schemaVersion = SCHEMA_VERSION;
   return cfg;
 }

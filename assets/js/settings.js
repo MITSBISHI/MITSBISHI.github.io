@@ -1,10 +1,11 @@
 import { ENGLISH } from "./english.js";
 import { LANGUAGES } from "./i18n.js";
+import { citiesIn, COUNTRY_CODES } from "./place.js";
 
 const HOLD_MS = 2000;
 const CONTROLS = [
   "timeFormat", "showAmPm", "showSeconds", "showTimeOfDay", "language", "displayMode", "themeMode",
-  "region", "tvMode", "touchMode", "keepAwake", "settingsLocked", "saveSettings"
+  "country", "city", "tvMode", "touchMode", "keepAwake", "settingsLocked", "saveSettings"
 ];
 
 export function createSettings({ getConfig, onChange, onReset, i18n }) {
@@ -18,8 +19,33 @@ export function createSettings({ getConfig, onChange, onReset, i18n }) {
     controls.language.add(name);
   }
 
+  // Country names come from the browser, in the language on show where it knows them.
+  function listCountries() {
+    const languages = [i18n.getLanguage(), "en"];
+    const names = new Intl.DisplayNames(languages, { type: "region" });
+    const order = new Intl.Collator(languages);
+    const options = COUNTRY_CODES
+      .map((code) => new Option(names.of(code), code))
+      .sort((a, b) => order.compare(a.text, b.text));
+
+    const list = controls.country;
+    const chosen = list.value;
+    list.replaceChildren(...list.querySelectorAll("[data-text]"), ...options);
+    list.value = chosen;
+  }
+
+  let citiesShownFor = null;
+  function listCities(country) {
+    if (country === citiesShownFor) return;
+    citiesShownFor = country;
+    const names = [...citiesIn(country).keys()].sort(new Intl.Collator("en").compare);
+    controls.city.replaceChildren(...names.map((name) => new Option(name, name)));
+    byId("cityRow").hidden = !names.length;
+  }
+
   function showValues() {
     const cfg = getConfig();
+    listCities(cfg.country);
     for (const [key, el] of Object.entries(controls)) {
       if (el.type === "checkbox") el.checked = cfg[key];
       else el.value = cfg[key];
@@ -28,7 +54,8 @@ export function createSettings({ getConfig, onChange, onReset, i18n }) {
     controls.showAmPm.disabled = cfg.timeFormat === "24";
     controls.showSeconds.disabled = cfg.displayMode === "eink";
     controls.themeMode.disabled = cfg.displayMode !== "standard";
-    controls.region.disabled = cfg.displayMode !== "standard" || cfg.themeMode !== "auto";
+    controls.country.disabled = cfg.displayMode !== "standard" || cfg.themeMode !== "auto";
+    controls.city.disabled = controls.country.disabled;
   }
 
   function showLabels() {
@@ -41,6 +68,7 @@ export function createSettings({ getConfig, onChange, onReset, i18n }) {
     for (const el of document.querySelectorAll("[data-label]")) {
       el.setAttribute("aria-label", i18n.t(el.dataset.label));
     }
+    listCountries();
   }
 
   for (const [key, el] of Object.entries(controls)) {

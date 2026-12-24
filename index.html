@@ -17,7 +17,7 @@
 <main class="app">
     <header class="topbar">
         <button class="icon-btn" id="langButton" type="button" aria-haspopup="dialog" aria-label="Language" data-label="settings.language">
-            <span aria-hidden="true">🇬🇧</span>
+            <span aria-hidden="true">🌐</span>
         </button>
 
         <button class="icon-btn" id="settingsButton" type="button" aria-haspopup="dialog" aria-label="Settings" data-label="settings.title">
@@ -66,16 +66,16 @@
         </div>
 
         <div class="row">
-            <label class="label" for="region" data-text="settings.region">Sunrise and sunset times for</label>
-            <select class="select" id="region">
-                <option value="south" data-text="region.south">South of England</option>
-                <option value="midlands" data-text="region.midlands">Midlands</option>
-                <option value="north" data-text="region.north">North of England</option>
-                <option value="scotland" data-text="region.scotland">Scotland</option>
-                <option value="wales" data-text="region.wales">Wales</option>
-                <option value="ni" data-text="region.ni">Northern Ireland</option>
-                <option value="fixed" data-text="region.fixed">Elsewhere (dark 7pm to 7am)</option>
+            <label class="label" for="country" data-text="settings.country">Country, for sunrise and sunset</label>
+            <select class="select" id="country">
+                <option value="auto" data-text="settings.option.countryAuto">Automatic (device time zone)</option>
+                <option value="fixed" data-text="settings.option.countryFixed">None (dark 7pm to 7am)</option>
             </select>
+        </div>
+
+        <div class="row" id="cityRow" hidden>
+            <label class="label" for="city" data-text="settings.city">Nearest city</label>
+            <select class="select" id="city"></select>
         </div>
 
         <div class="row">

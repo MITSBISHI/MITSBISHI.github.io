@@ -5,6 +5,7 @@ import { ENGLISH } from "../assets/js/english.js";
 import { LANGUAGES } from "../assets/js/i18n.js";
 import { DEFAULTS, normaliseConfig } from "../assets/js/config.js";
 import { formatTime, formatDate, formatDay, getTimeOfDay } from "../assets/js/time_formatters.js";
+import { COUNTRY_CODES, citiesIn, findPlace, largestCity } from "../assets/js/place.js";
 import { isNight } from "../assets/js/sun.js";
 import { pixelShift, resolveTheme } from "../assets/js/display.js";
 
@@ -82,7 +83,7 @@ test("damaged or old saved settings still give a complete config", () => {
 
 // Published times: London sunrise 08:05 and sunset 15:55 on 24 December; 04:43 and 21:21 on 21 June.
 test("sunrise and sunset in London are within five minutes of published times", () => {
-  const night = (iso) => isNight(new Date(iso), "south");
+  const night = (iso) => isNight(new Date(iso), findPlace({ country: "GB", city: "London" }));
   assert.equal(night("2026-12-24T08:00:00Z"), true);
   assert.equal(night("2026-12-24T08:10:00Z"), false);
   assert.equal(night("2026-12-24T15:50:00Z"), false);
@@ -91,6 +92,46 @@ test("sunrise and sunset in London are within five minutes of published times", 
   assert.equal(night("2026-06-21T03:48:00Z"), false);
   assert.equal(night("2026-06-21T20:16:00Z"), false);
   assert.equal(night("2026-06-21T20:26:00Z"), true);
+});
+
+// Published times: Mumbai sunrise 07:07 and sunset 18:07 (UTC+5:30), and Sydney sunrise 05:42
+// and sunset 20:07 (UTC+11), on 24 December.
+test("sunrise and sunset are right in other parts of the world", () => {
+  const night = (country, city, iso) => isNight(new Date(iso), findPlace({ country, city }));
+  assert.equal(night("IN", "Mumbai", "2026-12-24T07:00:00+05:30"), true);
+  assert.equal(night("IN", "Mumbai", "2026-12-24T07:16:00+05:30"), false);
+  assert.equal(night("IN", "Mumbai", "2026-12-24T17:58:00+05:30"), false);
+  assert.equal(night("IN", "Mumbai", "2026-12-24T18:14:00+05:30"), true);
+  assert.equal(night("AU", "Sydney", "2026-12-24T05:35:00+11:00"), true);
+  assert.equal(night("AU", "Sydney", "2026-12-24T05:51:00+11:00"), false);
+  assert.equal(night("AU", "Sydney", "2026-12-24T19:59:00+11:00"), false);
+  assert.equal(night("AU", "Sydney", "2026-12-24T20:15:00+11:00"), true);
+});
+
+test("every country has cities with real coordinates", () => {
+  assert.ok(COUNTRY_CODES.length > 200);
+  for (const code of COUNTRY_CODES) {
+    assert.ok(citiesIn(code).size > 0, code);
+    for (const [name, [lat, lon]] of citiesIn(code)) {
+      assert.ok(name && Math.abs(lat) <= 90 && Math.abs(lon) <= 180, `${code} ${name}`);
+    }
+  }
+});
+
+test("every time zone a browser can report gives a place, and others use fixed hours", () => {
+  for (const zone of Intl.supportedValuesOf("timeZone").filter((z) => z !== "UTC")) {
+    assert.ok(findPlace({ country: "auto" }, zone), zone);
+  }
+  assert.ok(findPlace({ country: "auto" }, "Asia/Kolkata") && findPlace({ country: "auto" }, "Asia/Calcutta"));
+  assert.equal(findPlace({ country: "auto" }, "UTC"), null);
+  assert.equal(findPlace({ country: "fixed" }, "Europe/London"), null);
+});
+
+test("an unknown country or city falls back to something that works", () => {
+  assert.equal(normaliseConfig({ country: "ZZ", city: "Nowhere" }).country, "auto");
+  assert.equal(normaliseConfig({ country: "constructor" }).country, "auto");
+  assert.equal(normaliseConfig({ country: "IN", city: "Nowhere" }).city, largestCity("IN"));
+  assert.equal(normaliseConfig({ country: "IN", city: "Pune" }).city, "Pune");
 });
 
 test("OLED is always dark and moves; e-ink is always light and still", () => {

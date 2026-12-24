@@ -23,11 +23,14 @@ This is a general day and date clock, not a medical device. It shows whatever ti
 | OLED | OLED screens. Always black, with slightly dimmer text that moves a few pixels every two minutes to reduce burn-in. |
 | E-ink | E-readers and e-ink monitors. Always black on white, with no seconds, greys or animation. |
 
-Sunrise and sunset are calculated on the device from the UK region chosen in settings. Location is never requested.
+The clock works anywhere in the world. It shows the time the device is set to, so set the right time zone on the device itself.
+
+For the automatic light and dark theme, sunrise and sunset are calculated on the device. By default they go by the device's time zone. In a large country, choose the country and nearest city in settings for better accuracy. Location is never requested.
 
 ## Limitations
 
 - The browser must support JavaScript modules and the `<dialog>` element. Older e-readers and TVs may not.
+- By time zone alone, sunrise can be out by an hour or more in places far from the zone's main city.
 - Some devices lack fonts for certain Indian scripts. Check the chosen language on the device itself.
 - The translations need checking by fluent speakers. Text that has no translation appears in English.
 - Bodo and Manipuri are hidden until their days, months and times of day are translated.
@@ -39,4 +42,5 @@ There is no build step. Serve the folder with any web server, for example `pytho
 - **Tests:** run `node --test` (Node 22.7 or later, nothing to install).
 - **New files:** add every file the clock needs to the list in `sw.js`, or it will be missing offline.
 - **English text:** edit `assets/js/english.js`. Other languages are in `config/languages`.
+- **Places:** `assets/js/places.js` is made by `tools/build_places.py` from public domain data. Edit the script, not the file.
 - **Updates:** devices look for changes every six hours and switch over at about 3am, or when the page is hidden.
