@@ -1,10 +1,10 @@
-"""Rebuilds assets/js/places.js. The clock itself never runs this.
+"""Rebuilds assets/js/places.js and config/country_names.json. The clock itself never runs this.
 
 Usage: python3 tools/build_places.py ne_10m_populated_places_simple.geojson
 
 Cities come from Natural Earth (public domain):
 https://github.com/nvkelso/natural-earth-vector/tree/master/geojson
-Time zones come from the tz database installed on this computer (public domain).
+Time zones and country names come from the tz database installed on this computer (public domain).
 """
 import json
 import sys
@@ -21,6 +21,7 @@ CRIMEA = {"Simferopol", "Sevastopol", "Kerch", "Yevpatoriya", "Yalta", "Feodosiy
 
 # One zone covers all of India, but its listed city is at the far east. Use the middle instead.
 ZONE_OVERRIDES = {"Asia/Kolkata": (21.1, 79.1)}
+NAME_OVERRIDES = {"GB": "United Kingdom", "XK": "Kosovo"}
 
 
 def short(n):
@@ -81,16 +82,31 @@ def zones():
     return {name: [round(a, 1), round(b, 1)] for name, (a, b) in sorted(found.items())}
 
 
+def country_names(codes):
+    """English names, for browsers that have none of their own."""
+    found = dict(
+        line.split("\t")[:2]
+        for line in (ZONEINFO / "iso3166.tab").read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    )
+    found.update(NAME_OVERRIDES)
+    return {code: found[code] for code in codes}
+
+
 def lines(data):
     return "{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in data.items()) + "\n}"
 
 
-out = Path(__file__).parent.parent / "assets/js/places.js"
+root = Path(__file__).parent.parent
+places = countries(sys.argv[1])
+(root / "config/country_names.json").write_text(lines(country_names(places)) + "\n", encoding="utf-8")
+
+out = root / "assets/js/places.js"
 out.write_text(
     "// Made by tools/build_places.py. Do not edit by hand.\n"
     "// Cities: Natural Earth. Time zones: tz database. Both are public domain.\n\n"
     '// Country code: "name;latitude;longitude|...", largest city first.\n'
-    f"export const COUNTRIES = {lines(countries(sys.argv[1]))};\n\n"
+    f"export const COUNTRIES = {lines(places)};\n\n"
     "// Time zone: a point inside it.\n"
     f"export const ZONES = {lines(zones())};\n",
     encoding="utf-8",

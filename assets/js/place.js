@@ -6,7 +6,7 @@ const cache = new Map();
 
 /** Returns a Map of city name to [latitude, longitude], largest city first. */
 export function citiesIn(country) {
-  if (!Object.hasOwn(COUNTRIES, country)) return new Map();
+  if (!COUNTRY_CODES.includes(country)) return new Map();
   if (!cache.has(country)) {
     cache.set(country, new Map(COUNTRIES[country].split("|").map((entry) => {
       const [name, lat, lon] = entry.split(";");
@@ -17,7 +17,7 @@ export function citiesIn(country) {
 }
 
 export function largestCity(country) {
-  return citiesIn(country).keys().next().value ?? "";
+  return citiesIn(country).keys().next().value || "";
 }
 
 function deviceTimeZone() {
@@ -30,6 +30,6 @@ function deviceTimeZone() {
  */
 export function findPlace({ country, city }, timeZone = deviceTimeZone()) {
   if (country === "fixed") return null;
-  if (country === "auto") return ZONES[timeZone] ?? null;
-  return citiesIn(country).get(city) ?? null;
+  if (country === "auto") return ZONES[timeZone] || null;
+  return citiesIn(country).get(city) || null;
 }

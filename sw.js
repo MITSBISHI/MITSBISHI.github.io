@@ -22,6 +22,7 @@ const FILES = [
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
   "assets/icons/icon-maskable-512.png",
+  "config/country_names.json",
   "assets/js/app.js",
   "assets/js/config.js",
   "assets/js/day_parts.js",
@@ -33,6 +34,7 @@ const FILES = [
   "assets/js/place.js",
   "assets/js/places.js",
   "assets/js/settings.js",
+  "assets/js/sheets.js",
   "assets/js/sun.js",
   "assets/js/time.js",
   "assets/js/time_formatters.js",
@@ -123,7 +125,8 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || !URLS.has(key)) return;
 
   event.respondWith((async () => {
-    const saved = await (await currentCache())?.cache.match(key);
+    const current = await currentCache();
+    const saved = current && (await current.cache.match(key));
     return saved || fetch(event.request);
   })());
 });

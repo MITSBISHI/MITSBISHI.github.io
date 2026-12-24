@@ -1,3 +1,5 @@
+import { PRESS_END } from "./sheets.js";
+
 const IDLE_MS = 10000;
 
 /**
@@ -17,7 +19,7 @@ export function hideButtonsWhenIdle() {
 
   // The buttons ignore presses while hidden. Wait until a touch is completely over,
   // or the same touch would also press a button that has just come back.
-  window.addEventListener("pointerup", () => setTimeout(wake, 350));
+  for (const type of PRESS_END) window.addEventListener(type, () => setTimeout(wake, 350));
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType === "mouse") wake();
   }, { passive: true });

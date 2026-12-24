@@ -26,10 +26,10 @@
   --btn-size: 48px;
   --radius: 16px;
 
-  --time-size: clamp(64px, 12vw, 140px);
-  --timeofday-size: clamp(22px, 4vw, 42px);
-  --day-size: clamp(22px, 4.2vw, 44px);
-  --date-size: clamp(20px, 3.6vw, 40px);
+  --time-size: max(64px, min(12vw, 140px));
+  --timeofday-size: max(22px, min(4vw, 42px));
+  --day-size: max(22px, min(4.2vw, 44px));
+  --date-size: max(20px, min(3.6vw, 40px));
 }
 
 :root[data-theme="dark"] {
@@ -97,7 +97,7 @@ html, body {
 
 .app {
   position: relative;
-  height: 100vh;
+  height: 100%;
   height: 100dvh;
   overflow: hidden;
   display: flex;
@@ -193,7 +193,10 @@ html, body {
 /* Large layouts: four lines that fill the screen. time.js sets --unit and --line. */
 :root:not([data-layout="classic"]) .clock {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -222,32 +225,41 @@ html, body {
 :root:not([data-layout="classic"]) .timeofday {
   display: flex;
   align-items: center;
-  gap: 0.28em;
 }
 
-:root[data-layout="simple"] .timeofday { flex-direction: column; gap: 0; }
+:root[data-layout="simple"] .timeofday { flex-direction: column; }
 :root[data-layout="simple"] .time,
 :root[data-layout="simple"] .date { display: none; }
 
 /* Each script's font comes after the Latin one, which has 0 to 9 and the colon. */
-:root:not([data-layout="classic"]) .clock:is(:lang(gu)) { font-family: "Noto Clock Latin", "Noto Clock Gujarati", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(hi), :lang(mr), :lang(sa), :lang(ne), :lang(kok), :lang(mai), :lang(doi)) { font-family: "Noto Clock Latin", "Noto Clock Devanagari", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(bn), :lang(as)) { font-family: "Noto Clock Latin", "Noto Clock Bengali", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(te)) { font-family: "Noto Clock Latin", "Noto Clock Telugu", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(ta)) { font-family: "Noto Clock Latin", "Noto Clock Tamil", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(kn)) { font-family: "Noto Clock Latin", "Noto Clock Kannada", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(or)) { font-family: "Noto Clock Latin", "Noto Clock Oriya", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(pa)) { font-family: "Noto Clock Latin", "Noto Clock Gurmukhi", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(ml)) { font-family: "Noto Clock Latin", "Noto Clock Malayalam", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(sd)) { font-family: "Noto Clock Latin", "Noto Clock Arabic", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(ur), :lang(ks)) { font-family: "Noto Clock Latin", "Noto Clock Nastaliq", sans-serif; }
-:root:not([data-layout="classic"]) .clock:is(:lang(ur), :lang(ks)) > :not(.time) { line-height: 1.9; }
+:root:not([data-layout="classic"]) .clock:lang(gu) { font-family: "Noto Clock Latin", "Noto Clock Gujarati", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(hi),
+:root:not([data-layout="classic"]) .clock:lang(mr),
+:root:not([data-layout="classic"]) .clock:lang(sa),
+:root:not([data-layout="classic"]) .clock:lang(ne),
+:root:not([data-layout="classic"]) .clock:lang(kok),
+:root:not([data-layout="classic"]) .clock:lang(mai),
+:root:not([data-layout="classic"]) .clock:lang(doi) { font-family: "Noto Clock Latin", "Noto Clock Devanagari", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(bn),
+:root:not([data-layout="classic"]) .clock:lang(as) { font-family: "Noto Clock Latin", "Noto Clock Bengali", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(te) { font-family: "Noto Clock Latin", "Noto Clock Telugu", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(ta) { font-family: "Noto Clock Latin", "Noto Clock Tamil", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(kn) { font-family: "Noto Clock Latin", "Noto Clock Kannada", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(or) { font-family: "Noto Clock Latin", "Noto Clock Oriya", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(pa) { font-family: "Noto Clock Latin", "Noto Clock Gurmukhi", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(ml) { font-family: "Noto Clock Latin", "Noto Clock Malayalam", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(sd) { font-family: "Noto Clock Latin", "Noto Clock Arabic", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(ur),
+:root:not([data-layout="classic"]) .clock:lang(ks) { font-family: "Noto Clock Latin", "Noto Clock Nastaliq", sans-serif; }
+:root:not([data-layout="classic"]) .clock:lang(ur) > :not(.time),
+:root:not([data-layout="classic"]) .clock:lang(ks) > :not(.time) { line-height: 1.9; }
 
 .picture {
   display: none;
   flex: none;
   width: 1.35em;
   height: 1.35em;
+  margin-inline-end: 0.28em;
   overflow: visible;
   fill: none;
   stroke: var(--fg);
@@ -256,7 +268,7 @@ html, body {
   stroke-linejoin: round;
 }
 
-:root[data-layout="simple"] .picture { width: 2.3em; height: 2.3em; }
+:root[data-layout="simple"] .picture { width: 2.3em; height: 2.3em; margin: 0; }
 .picture .sun { fill: var(--sun); }
 .picture .wall { fill: var(--bg); }
 .picture .star { fill: var(--fg); stroke: none; }
@@ -274,9 +286,13 @@ html, body {
 
 /* Settings */
 .sheet {
+  display: block;
   position: fixed;
-  inset: 10px;
-  inset-inline-start: auto;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  bottom: 10px;
+  left: auto;
   margin: 0;
   padding: 0;
   width: min(460px, calc(100vw - 20px));
@@ -292,12 +308,33 @@ html, body {
 }
 
 /* Opens on the same side as the globe button */
-.sheet-start {
-  inset-inline: 10px auto;
+.sheet-start,
+[dir="rtl"] .sheet {
+  right: auto;
+  left: 10px;
 }
+
+[dir="rtl"] .sheet-start {
+  right: 10px;
+  left: auto;
+}
+
+.sheet:not([open]) { display: none; }
 
 .sheet::backdrop {
   background: rgba(0,0,0,0.45);
+}
+
+/* Stands in for ::backdrop in older browsers. See sheets.js. */
+.sheet-backdrop {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0,0,0,0.45);
+  cursor: pointer;
 }
 
 .sheet-header {
@@ -306,7 +343,6 @@ html, body {
   top: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
   padding: 14px 14px 10px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
@@ -315,6 +351,7 @@ html, body {
 .sheet-title {
   flex: 1;
   margin: 0;
+  margin-inline-end: 10px;
   font-size: 18px;
   font-weight: 800;
 }
@@ -328,7 +365,6 @@ html, body {
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -337,6 +373,7 @@ html, body {
 
 .label {
   flex: 1;
+  margin-inline-end: 12px;
   font-size: 16px;
   font-weight: 750;
 }
@@ -362,7 +399,10 @@ html, body {
 /* The real checkbox covers the switch, so the whole switch can be pressed. */
 .switch input {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 1;
   width: 100%;
   height: 100%;
@@ -373,7 +413,10 @@ html, body {
 
 .slider {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   border-radius: 999px;
   border: 2px solid var(--control);
   background: var(--bg);
@@ -383,7 +426,7 @@ html, body {
   content: "";
   position: absolute;
   top: 2px;
-  inset-inline-start: 2px;
+  left: 2px;
   width: 26px;
   height: 26px;
   border-radius: 999px;
@@ -399,6 +442,11 @@ html, body {
 .switch input:checked + .slider::after {
   background: var(--on-accent);
   transform: translateX(22px);
+}
+
+[dir="rtl"] .slider::after {
+  right: 2px;
+  left: auto;
 }
 
 [dir="rtl"] .switch input:checked + .slider::after {
@@ -462,10 +510,10 @@ html, body {
 
 /* TV mode (bigger, calmer) */
 :root[data-tv="true"] {
-  --time-size: clamp(90px, 14vw, 190px);
-  --timeofday-size: clamp(30px, 5vw, 56px);
-  --day-size: clamp(28px, 5vw, 56px);
-  --date-size: clamp(26px, 4.5vw, 52px);
+  --time-size: max(90px, min(14vw, 190px));
+  --timeofday-size: max(30px, min(5vw, 56px));
+  --day-size: max(28px, min(5vw, 56px));
+  --date-size: max(26px, min(4.5vw, 52px));
 }
 
 /* Portrait adjustments */
@@ -490,5 +538,6 @@ html, body {
 }
 
 :root[data-display="eink"] .sheet::backdrop { background: transparent; }
+:root[data-display="eink"] .sheet-backdrop { background: transparent; }
 :root[data-display="eink"] .slider::after { transition: none; }
 :root[data-display="eink"] .icon-btn:active { transform: none; }
