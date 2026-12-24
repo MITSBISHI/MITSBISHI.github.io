@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ENGLISH } from "../assets/js/english.js";
 import { LANGUAGES } from "../assets/js/i18n.js";
-import { DEFAULTS, normaliseConfig } from "../assets/js/config.js";
+import { DEFAULTS, menuLanguage, normaliseConfig } from "../assets/js/config.js";
 import { formatTime, formatDate, formatDay, getTimeOfDay } from "../assets/js/time_formatters.js";
 import { COUNTRY_CODES, citiesIn, findPlace, largestCity } from "../assets/js/place.js";
 import { isNight } from "../assets/js/sun.js";
@@ -125,6 +125,12 @@ test("every time zone a browser can report gives a place, and others use fixed h
   assert.ok(findPlace({ country: "auto" }, "Asia/Kolkata") && findPlace({ country: "auto" }, "Asia/Calcutta"));
   assert.equal(findPlace({ country: "auto" }, "UTC"), null);
   assert.equal(findPlace({ country: "fixed" }, "Europe/London"), null);
+});
+
+test("menus follow the clock language unless another is chosen", () => {
+  assert.equal(menuLanguage(normaliseConfig({ language: "gu" })), "gu");
+  assert.equal(menuLanguage(normaliseConfig({ language: "gu", settingsLanguage: "en" })), "en");
+  assert.equal(menuLanguage(normaliseConfig({ language: "gu", settingsLanguage: "xx" })), "gu");
 });
 
 test("an unknown country or city falls back to something that works", () => {

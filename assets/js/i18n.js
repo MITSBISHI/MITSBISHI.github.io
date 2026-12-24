@@ -9,18 +9,20 @@ export const LANGUAGES = [
   "pa", "as", "ml", "sa", "ks", "ne", "kok", "mai", "doi", "sd"
 ];
 
-async function fetchDictionary(code) {
-  if (code === "en") return ENGLISH;
+const loaded = new Map([["en", ENGLISH]]);
+
+async function getDictionary(code) {
+  if (loaded.has(code)) return loaded.get(code);
   const r = await fetch(`config/languages/${code}.json`);
   if (!r.ok) throw new Error(`Could not load language: ${code}`);
-  return await r.json();
+  loaded.set(code, await r.json());
+  return loaded.get(code);
 }
 
 /** Starts in English straight away. Call setLanguage to switch. */
 export function createI18n() {
   let lang = "en";
   let dict = ENGLISH;
-  let latestRequest = 0;
 
   return {
     t: (key) => dict[key] ?? ENGLISH[key] ?? key,
@@ -31,12 +33,9 @@ export function createI18n() {
 
     /** Returns false, leaving the current language in place, if it cannot load. */
     async setLanguage(code) {
-      const request = ++latestRequest;
       if (!LANGUAGES.includes(code)) return false;
       try {
-        const next = await fetchDictionary(code);
-        if (request !== latestRequest) return false;
-        dict = next;
+        dict = await getDictionary(code);
         lang = code;
         return true;
       } catch (e) {
