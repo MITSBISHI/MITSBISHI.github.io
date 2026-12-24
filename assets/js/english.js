@@ -12,6 +12,7 @@ export const ENGLISH = {
   "settings.showSeconds": "Show seconds",
   "settings.showAmPm": "Show AM/PM",
   "settings.showTimeOfDay": "Show time of day",
+  "settings.showDate": "Show date",
   "settings.tvMode": "TV mode",
   "settings.layout": "Layout",
   "settings.digits": "Numbers",

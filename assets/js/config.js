@@ -11,6 +11,7 @@ export const DEFAULTS = Object.freeze({
   showAmPm: false,
   showSeconds: false,
   showTimeOfDay: true,
+  showDate: true,
   language: "en",
   settingsLanguage: "same",
   digits: "auto",

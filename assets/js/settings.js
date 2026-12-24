@@ -6,7 +6,7 @@ import { citiesIn, COUNTRY_CODES } from "./place.js";
 const HOLD_MS = 2000;
 const CONTROLS = [
   "layout", "digits",
-  "timeFormat", "showAmPm", "showSeconds", "showTimeOfDay", "language", "settingsLanguage", "displayMode", "themeMode",
+  "timeFormat", "showAmPm", "showSeconds", "showTimeOfDay", "showDate", "language", "settingsLanguage", "displayMode", "themeMode",
   "country", "city", "tvMode", "touchMode", "keepAwake", "settingsLocked", "languageLocked",
   "saveSettings"
 ];
@@ -62,6 +62,7 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     controls.showAmPm.disabled = noTime || cfg.timeFormat === "24";
     controls.showSeconds.disabled = noTime || cfg.displayMode === "eink";
     controls.showTimeOfDay.disabled = noTime;
+    controls.showDate.disabled = noTime;
     controls.digits.disabled = noTime;
     controls.tvMode.disabled = cfg.layout !== "classic"; // The others always fill the screen.
     controls.themeMode.disabled = cfg.displayMode !== "standard";

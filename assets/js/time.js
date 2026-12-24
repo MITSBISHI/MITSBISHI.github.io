@@ -43,7 +43,7 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
     }
   }
 
-  // Makes the four lines as large as the screen allows. Sizes are set again only
+  // Makes the lines as large as the screen allows. Sizes are set again only
   // when the layout or words change. As the time ticks, it can only shrink.
   function fitLarge(isNew) {
     const width = els.clock.clientWidth * 0.93;
@@ -92,10 +92,11 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
     changed = setText(els.date, formatDate(now, i18n, westernDigits)) || changed;
     els.ampm.hidden = !ampm;
     els.timeOfDay.hidden = !cfg.showTimeOfDay && cfg.layout !== "simple";
+    els.date.hidden = !cfg.showDate;
     els.clock.dataset.part = partOfDay(now);
 
     const shape = [
-      time.length, ampm, cfg.showTimeOfDay, cfg.tvMode, cfg.displayMode, i18n.getLanguage(),
+      time.length, ampm, cfg.showTimeOfDay, cfg.showDate, cfg.tvMode, cfg.displayMode, i18n.getLanguage(),
       cfg.layout, westernDigits, window.innerWidth, window.innerHeight,
       ...(cfg.layout === "classic" ? [] : [els.day.textContent, els.timeOfDayText.textContent, els.date.textContent])
     ].join("|");
