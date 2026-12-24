@@ -1,63 +1,74 @@
 const STORAGE_KEY = "dementiaClockConfig";
+const SCHEMA_VERSION = 3;
 
-async function loadDefaults() {
-  const r = await fetch("config/defaults.json", { cache: "no-store" });
-  if (!r.ok) throw new Error("Failed to load config/defaults.json");
-  return await r.json();
-}
+export const DEFAULTS = Object.freeze({
+  schemaVersion: SCHEMA_VERSION,
+  timeFormat: "12",
+  showAmPm: true,
+  showSeconds: false,
+  showTimeOfDay: true,
+  language: "en",
+  displayMode: "standard",
+  themeMode: "auto",
+  region: "midlands",
+  tvMode: false,
+  touchMode: false,
+  keepAwake: true,
+  settingsLocked: false,
+  saveSettings: true
+});
 
-function safeParse(json) {
-  try { return JSON.parse(json); } catch { return null; }
-}
+const CHOICES = {
+  timeFormat: ["12", "24"],
+  displayMode: ["standard", "oled", "eink"],
+  themeMode: ["auto", "light", "dark"],
+  region: ["south", "midlands", "north", "scotland", "wales", "ni", "fixed"]
+};
 
-function migrateConfig(cfg) {
-  if (!cfg || typeof cfg !== "object") return null;
+/** Returns a complete, valid config whatever was saved. Unknown keys are dropped. */
+export function normaliseConfig(saved) {
+  const cfg = { ...DEFAULTS };
+  if (!saved || typeof saved !== "object") return cfg;
 
-  const v = Number(cfg.schemaVersion || 1);
-
-  // v1 -> v2
-  if (v < 2) {
-    cfg.schemaVersion = 2;
-    if (typeof cfg.showSeconds !== "boolean") cfg.showSeconds = false;
-    if (typeof cfg.showTimeOfDay !== "boolean") cfg.showTimeOfDay = true;
-    if (typeof cfg.settingsLocked !== "boolean") cfg.settingsLocked = true;
-    if (typeof cfg.tvMode !== "boolean") cfg.tvMode = false;
+  for (const key of Object.keys(DEFAULTS)) {
+    const value = saved[key];
+    if (CHOICES[key] ? CHOICES[key].includes(value) : typeof value === typeof DEFAULTS[key]) {
+      cfg[key] = value;
+    }
   }
-
+  cfg.schemaVersion = SCHEMA_VERSION;
   return cfg;
 }
 
-export async function loadConfig() {
-  const defaults = await loadDefaults();
-  const savedRaw = localStorage.getItem(STORAGE_KEY);
-  const saved = migrateConfig(safeParse(savedRaw)) || {};
-  const merged = { ...defaults, ...saved };
-
-  merged.timeFormat = merged.timeFormat === "24" ? "24" : "12";
-  merged.language = typeof merged.language === "string" ? merged.language : defaults.language;
-  merged.themeMode = ["auto", "light", "dark"].includes(merged.themeMode) ? merged.themeMode : defaults.themeMode;
-  merged.useLocationForTheme = !!merged.useLocationForTheme;
-  merged.touchMode = !!merged.touchMode;
-  merged.tvMode = !!merged.tvMode;
-  merged.showSeconds = !!merged.showSeconds;
-  merged.showTimeOfDay = !!merged.showTimeOfDay;
-  merged.settingsLocked = !!merged.settingsLocked;
-  merged.schemaVersion = 2;
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-  return merged;
+// Browser storage can be blocked or full. The clock must keep working without it.
+export function loadConfig() {
+  try {
+    return normaliseConfig(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+  } catch {
+    return normaliseConfig(null);
+  }
 }
 
+/** Returns true if the settings will survive a reload. */
 export function saveConfig(cfg) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+  // When saving is off, only that choice is remembered.
+  const data = cfg.saveSettings ? cfg : { schemaVersion: SCHEMA_VERSION, saveSettings: false };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return cfg.saveSettings;
+  } catch {
+    return false;
+  }
 }
 
-export async function resetConfig() {
-  const defaults = await loadDefaults();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
-  return defaults;
-}
-
-export function getConfigFromStorage() {
-  return safeParse(localStorage.getItem(STORAGE_KEY));
+/** Forgets every saved setting, except a choice not to save. */
+export function resetConfig(cfg) {
+  const fresh = { ...DEFAULTS, saveSettings: cfg.saveSettings };
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Nothing was saved.
+  }
+  if (!fresh.saveSettings) saveConfig(fresh);
+  return fresh;
 }

@@ -2,69 +2,36 @@ function two(n) {
   return String(n).padStart(2, "0");
 }
 
-function mapDigits(str, digitsMap) {
-  if (!digitsMap) return str;
-  return String(str).replace(/[0-9]/g, (d) => digitsMap[d] ?? d);
+function localDigits(str, i18n) {
+  const digits = i18n.t("digits").split(",").map((s) => s.trim());
+  if (digits.length !== 10) return str;
+  return str.replace(/[0-9]/g, (d) => digits[d]);
 }
 
-function getDigitsMap(i18n) {
-  const digits = i18n.t("digits");
-  if (digits && digits.includes(",")) {
-    const parts = digits.split(",").map(s => s.trim());
-    if (parts.length === 10) {
-      const map = {};
-      for (let i = 0; i < 10; i++) map[String(i)] = parts[i];
-      return map;
-    }
-  }
-  return null;
+/** Returns the time, with AM/PM kept separate so that it can be shown smaller. */
+export function formatTime(date, { timeFormat, showSeconds, showAmPm, i18n }) {
+  const h = date.getHours();
+  const is24 = timeFormat === "24";
+
+  let time = `${is24 ? two(h) : h % 12 || 12}:${two(date.getMinutes())}`;
+  if (showSeconds) time += `:${two(date.getSeconds())}`;
+
+  return {
+    time: localDigits(time, i18n),
+    ampm: is24 || !showAmPm ? "" : i18n.t(h >= 12 ? "pm" : "am")
+  };
 }
 
-export function formatTime(date, { timeFormat, showSeconds, i18n }) {
-  const digitsMap = getDigitsMap(i18n);
-
-  let h = date.getHours();
-  const m = date.getMinutes();
-  const s = date.getSeconds();
-
-  let out;
-
-  if (timeFormat === "24") {
-    out = `${two(h)}:${two(m)}`;
-  } else {
-    const isPM = h >= 12;
-    let h12 = h % 12;
-    if (h12 === 0) h12 = 12;
-    out = `${h12}:${two(m)} ${isPM ? i18n.t("pm") : i18n.t("am")}`;
-  }
-
-  if (showSeconds) {
-    out += `:${two(s)}`;
-  }
-
-  return mapDigits(out, digitsMap);
+export function formatDay(date, i18n) {
+  return i18n.t(`weekday.${date.getDay()}`);
 }
 
-export function formatDay(date, { i18n }) {
-  const dayIndex = date.getDay(); // 0..6
-  return i18n.t(`weekday.${dayIndex}`);
-}
-
-export function formatDate(date, { i18n }) {
-  const digitsMap = getDigitsMap(i18n);
-
-  const day = date.getDate();
-  const monthIndex = date.getMonth() + 1; // 1..12
-  const year = date.getFullYear();
-
-  const monthName = i18n.t(`month.${monthIndex}`);
-  const template = i18n.t("dateTemplate");
-  const out = template
-    .replace("{day}", String(day))
-    .replace("{month}", monthName)
-    .replace("{year}", String(year));
-
-  return mapDigits(out, digitsMap);
+export function formatDate(date, i18n) {
+  const text = i18n.t("dateTemplate")
+    .replace("{day}", String(date.getDate()))
+    .replace("{month}", i18n.t(`month.${date.getMonth() + 1}`))
+    .replace("{year}", String(date.getFullYear()));
+  return localDigits(text, i18n);
 }
 
 export function getTimeOfDay(date, i18n) {
