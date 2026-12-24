@@ -10,8 +10,8 @@ This is a general day and date clock, not a medical device. It shows whatever ti
 
 1. Open the site on the device while it is connected to the internet. Wait about a minute so that it can save itself.
 2. Use the browser's **Add to Home Screen** or **Install** option to open it full screen.
-3. Press the gear to choose the language, display type and other settings.
-4. Turn on **Lock settings** to prevent accidental changes. To open locked settings, press and hold the gear for 2 seconds, or hold Enter on a keyboard or remote.
+3. Press the globe to choose the languages and place. The clock and the settings menus can be in different languages, such as a Gujarati clock with English settings. Press the gear for the display type and other settings.
+4. Turn on **Lock settings** to prevent accidental changes. To open locked settings, press and hold the gear for 2 seconds, or hold Enter on a keyboard or remote. The globe still works when settings are locked, unless you also turn on **Lock language and place too**. Then hold it in the same way.
 5. Turn off the device's own auto-lock or sleep setting. **Keep screen on** helps, but not every browser supports it.
 6. Turn off the internet and reopen the clock to check that it starts offline.
 
@@ -25,7 +25,7 @@ This is a general day and date clock, not a medical device. It shows whatever ti
 
 The clock works anywhere in the world. It shows the time the device is set to, so set the right time zone on the device itself.
 
-For the automatic light and dark theme, sunrise and sunset are calculated on the device. By default they go by the device's time zone. In a large country, choose the country and nearest city in settings for better accuracy. Location is never requested.
+For the automatic light and dark theme, sunrise and sunset are calculated on the device. By default they go by the device's time zone. In a large country, choose the country and nearest city from the globe button for better accuracy. Location is never requested.
 
 ## Limitations
 

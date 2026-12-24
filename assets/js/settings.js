@@ -1,27 +1,32 @@
+import { isLanguageLocked } from "./config.js";
 import { ENGLISH } from "./english.js";
 import { LANGUAGES } from "./i18n.js";
 import { citiesIn, COUNTRY_CODES } from "./place.js";
 
 const HOLD_MS = 2000;
 const CONTROLS = [
-  "timeFormat", "showAmPm", "showSeconds", "showTimeOfDay", "language", "displayMode", "themeMode",
-  "country", "city", "tvMode", "touchMode", "keepAwake", "settingsLocked", "saveSettings"
+  "timeFormat", "showAmPm", "showSeconds", "showTimeOfDay", "language", "settingsLanguage", "displayMode", "themeMode",
+  "country", "city", "tvMode", "touchMode", "keepAwake", "settingsLocked", "languageLocked",
+  "saveSettings"
 ];
 
-export function createSettings({ getConfig, onChange, onReset, i18n }) {
+export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI18n }) {
   const byId = (id) => document.getElementById(id);
-  const sheet = byId("settingsSheet");
+  const settingsSheet = byId("settingsSheet");
+  const languageSheet = byId("languageSheet");
   const controls = Object.fromEntries(CONTROLS.map((key) => [key, byId(key)]));
 
   for (const code of LANGUAGES) {
-    const name = new Option(ENGLISH[`language.self.${code}`], code);
-    name.lang = code;
-    controls.language.add(name);
+    for (const list of [controls.language, controls.settingsLanguage]) {
+      const name = new Option(ENGLISH[`language.self.${code}`], code);
+      name.lang = code;
+      list.add(name);
+    }
   }
 
   // Country names come from the browser, in the language on show where it knows them.
   function listCountries() {
-    const languages = [i18n.getLanguage(), "en"];
+    const languages = [menuI18n.getLanguage(), "en"];
     const names = new Intl.DisplayNames(languages, { type: "region" });
     const order = new Intl.Collator(languages);
     const options = COUNTRY_CODES
@@ -56,17 +61,22 @@ export function createSettings({ getConfig, onChange, onReset, i18n }) {
     controls.themeMode.disabled = cfg.displayMode !== "standard";
     controls.country.disabled = cfg.displayMode !== "standard" || cfg.themeMode !== "auto";
     controls.city.disabled = controls.country.disabled;
+    controls.languageLocked.disabled = !cfg.settingsLocked;
+    byId("placeHint").hidden = !controls.country.disabled;
   }
 
   function showLabels() {
-    document.documentElement.lang = i18n.getLanguage();
-    document.documentElement.dir = i18n.getDirection();
+    // The page follows the menu language, and the clock face has its own.
+    for (const [el, i18n] of [[document.documentElement, menuI18n], [byId("clock"), clockI18n]]) {
+      el.lang = i18n.getLanguage();
+      el.dir = i18n.getDirection();
+    }
     for (const el of document.querySelectorAll("[data-text]")) {
-      el.textContent = i18n.t(el.dataset.text);
-      el.lang = i18n.langOf(el.dataset.text);
+      el.textContent = menuI18n.t(el.dataset.text);
+      el.lang = menuI18n.langOf(el.dataset.text);
     }
     for (const el of document.querySelectorAll("[data-label]")) {
-      el.setAttribute("aria-label", i18n.t(el.dataset.label));
+      el.setAttribute("aria-label", menuI18n.t(el.dataset.label));
     }
     listCountries();
   }
@@ -77,21 +87,21 @@ export function createSettings({ getConfig, onChange, onReset, i18n }) {
     });
   }
   byId("resetButton").addEventListener("click", () => {
-    if (confirm(i18n.t("settings.confirmReset"))) onReset();
+    if (confirm(menuI18n.t("settings.confirmReset"))) onReset();
   });
 
   // --- Opening and closing ---
 
-  // After a long press opens the panel, letting go must not press whatever is now under the finger.
-  let held = false;
-  let ignoreClicksUntil = 0;
-
-  function open(focusEl) {
+  function open(sheet, focusEl) {
     if (sheet.open) return;
     showValues();
     sheet.showModal();
     focusEl.focus();
   }
+
+  // After a long press opens a panel, letting go must not press whatever is now under the finger.
+  let held = false;
+  let ignoreClicksUntil = 0;
 
   function released() {
     if (!held) return;
@@ -103,32 +113,35 @@ export function createSettings({ getConfig, onChange, onReset, i18n }) {
   }
   window.addEventListener("blur", released); // Not capturing: only when the whole window loses focus.
 
-  sheet.addEventListener("click", (e) => {
-    if (held || performance.now() < ignoreClicksUntil) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, true);
-  sheet.addEventListener("click", (e) => {
-    if (e.target === sheet) sheet.close(); // The area outside the panel.
-  });
-  byId("closeSettings").addEventListener("click", () => sheet.close());
+  for (const [sheet, closeButton] of [[settingsSheet, "closeSettings"], [languageSheet, "closeLanguage"]]) {
+    sheet.addEventListener("click", (e) => {
+      if (held || performance.now() < ignoreClicksUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet) sheet.close(); // The area outside the panel.
+    });
+    byId(closeButton).addEventListener("click", () => sheet.close());
+  }
 
-  function wireOpenButton(button, focusEl) {
+  // A press opens the panel. When locked, the button must be held down for two seconds.
+  function wireOpenButton(button, isLocked, openPanel) {
     let timer = null;
     const cancel = () => clearTimeout(timer);
 
     function startHold() {
       cancel();
-      if (!getConfig().settingsLocked) return;
+      if (!isLocked(getConfig())) return;
       timer = setTimeout(() => {
         held = true;
-        open(focusEl);
+        openPanel();
       }, HOLD_MS);
     }
 
     button.addEventListener("click", () => {
-      if (!getConfig().settingsLocked) open(focusEl);
+      if (!isLocked(getConfig())) openPanel();
     });
     button.addEventListener("pointerdown", startHold);
     button.addEventListener("keydown", (e) => {
@@ -140,8 +153,8 @@ export function createSettings({ getConfig, onChange, onReset, i18n }) {
     button.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
-  wireOpenButton(byId("settingsButton"), byId("closeSettings"));
-  wireOpenButton(byId("langButton"), controls.language);
+  wireOpenButton(byId("settingsButton"), (cfg) => cfg.settingsLocked, () => open(settingsSheet, byId("closeSettings")));
+  wireOpenButton(byId("langButton"), isLanguageLocked, () => open(languageSheet, controls.language));
 
-  return { showValues, showLabels, isOpen: () => sheet.open };
+  return { showValues, showLabels, isOpen: () => settingsSheet.open || languageSheet.open };
 }

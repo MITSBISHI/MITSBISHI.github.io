@@ -1,3 +1,4 @@
+import { LANGUAGES } from "./i18n.js";
 import { citiesIn, largestCity, COUNTRY_CODES } from "./place.js";
 
 const STORAGE_KEY = "dementiaClockConfig";
@@ -10,6 +11,7 @@ export const DEFAULTS = Object.freeze({
   showSeconds: false,
   showTimeOfDay: true,
   language: "en",
+  settingsLanguage: "same",
   displayMode: "standard",
   themeMode: "auto",
   country: "auto",
@@ -18,11 +20,14 @@ export const DEFAULTS = Object.freeze({
   touchMode: false,
   keepAwake: true,
   settingsLocked: false,
+  languageLocked: false,
   saveSettings: true
 });
 
 const CHOICES = {
   timeFormat: ["12", "24"],
+  language: LANGUAGES,
+  settingsLanguage: ["same", ...LANGUAGES],
   displayMode: ["standard", "oled", "eink"],
   themeMode: ["auto", "light", "dark"],
   country: ["auto", "fixed", ...COUNTRY_CODES]
@@ -51,6 +56,16 @@ export function loadConfig() {
   } catch {
     return normaliseConfig(null);
   }
+}
+
+/** The language for buttons and menus, which can differ from the clock's. */
+export function menuLanguage(cfg) {
+  return cfg.settingsLanguage === "same" ? cfg.language : cfg.settingsLanguage;
+}
+
+/** Language and place are only locked along with the other settings. */
+export function isLanguageLocked(cfg) {
+  return cfg.settingsLocked && cfg.languageLocked;
 }
 
 /** Returns true if the settings will survive a reload. */
