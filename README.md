@@ -2,7 +2,7 @@
 
 A large, clear clock that shows the time, time of day, day and date in English and 19 Indian languages. It is made for people living with dementia and the people who support them.
 
-It works without internet after the first visit and uses no external libraries, fonts, analytics or services.
+It works without internet after the first visit and uses no external libraries, analytics or services. Its fonts are stored with it.
 
 This is a general day and date clock, not a medical device. It shows whatever time the device is set to.
 
@@ -14,6 +14,20 @@ This is a general day and date clock, not a medical device. It shows whatever ti
 4. Turn on **Lock settings** to prevent accidental changes. To open locked settings, press and hold the gear for 2 seconds, or hold Enter on a keyboard or remote. The globe still works when settings are locked, unless you also turn on **Lock language and place too**. Then hold it in the same way.
 5. Turn off the device's own auto-lock or sleep setting. **Keep screen on** helps, but not every browser supports it.
 6. Turn off the internet and reopen the clock to check that it starts offline.
+
+## Layouts
+
+| Layout | What it shows |
+| --- | --- |
+| Large, with picture | The day, the part of the day with a picture, the time and the date, filling the screen. This is the default. |
+| Day and picture only | The day and the part of the day with a picture, for people who find the time confusing. |
+| Classic | The original layout, with the time first and no picture. |
+
+In the first two, the gear and globe hide after 10 seconds. Touch the screen, move the mouse or press a key to bring them back.
+
+The pictures mark the part of the day, not the weather or sunset: morning from 5am, afternoon from noon, evening from 5pm and night from 9pm. They have not been tested with people who have dementia, so check that they make sense to the person using the clock.
+
+**Numbers**, under the globe, switches between a language's own numerals and 0 to 9. Tamil starts with 0 to 9.
 
 ## Display types
 
@@ -31,7 +45,6 @@ For the automatic light and dark theme, sunrise and sunset are calculated on the
 
 - The browser must support JavaScript modules and the `<dialog>` element. Older e-readers and TVs may not.
 - By time zone alone, sunrise can be out by an hour or more in places far from the zone's main city.
-- Some devices lack fonts for certain Indian scripts. Check the chosen language on the device itself.
 - The translations need checking by fluent speakers. Text that has no translation appears in English.
 - Bodo and Manipuri are hidden until their days, months and times of day are translated.
 
@@ -42,5 +55,15 @@ There is no build step. Serve the folder with any web server, for example `pytho
 - **Tests:** run `node --test` (Node 22.7 or later, nothing to install).
 - **New files:** add every file the clock needs to the list in `sw.js`, or it will be missing offline.
 - **English text:** edit `assets/js/english.js`. Other languages are in `config/languages`.
+- **Fonts:** Bold Noto files, one for each script, in `assets/fonts`. If you add or change one, update `OFL.txt` there too.
 - **Places:** `assets/js/places.js` is made by `tools/build_places.py` from public domain data. Edit the script, not the file.
 - **Updates:** devices look for changes every six hours and switch over at about 3am, or when the page is hidden.
+
+## Licences
+
+| Resource | Source | Licence |
+| --- | --- | --- |
+| Code, translations, app icon and time-of-day pictures | This project | [MIT](LICENSE) |
+| Fonts in `assets/fonts` | [Noto](https://github.com/notofonts), packaged by [Fontsource](https://fontsource.org) | [SIL Open Font License 1.1](assets/fonts/OFL.txt) |
+| Cities in `assets/js/places.js` | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | Public domain |
+| Time zones in `assets/js/places.js` | [tz database](https://www.iana.org/time-zones) | Public domain |

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -26,9 +26,31 @@
     </header>
 
     <section class="clock" id="clock">
-        <div class="time" id="timeText"><span id="timeMain" dir="ltr">--:--</span><span class="ampm" id="ampmText" hidden></span></div>
-        <div class="timeofday" id="timeOfDayText"></div>
         <div class="day" id="dayText"></div>
+        <div class="timeofday" id="timeOfDay">
+            <svg class="picture" data-part="morning" viewBox="0 0 100 100" aria-hidden="true">
+                <path class="sun" d="M26 74a24 24 0 0 1 48 0Z" />
+                <path d="M6 74H94M22 90H78M18 62 6 58M30 46 22 36M50 40V27M70 46 78 36M82 62 94 58" />
+            </svg>
+            <svg class="picture" data-part="afternoon" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="sun" cx="50" cy="50" r="22" />
+                <path d="M83 50H96M73.3 73.3 82.5 82.5M50 83V96M26.7 73.3 17.5 82.5M17 50H4M26.7 26.7 17.5 17.5M50 17V4M73.3 26.7 82.5 17.5" />
+            </svg>
+            <svg class="picture" data-part="evening" viewBox="0 0 100 100" aria-hidden="true">
+                <path class="sun" d="M42 88a24 24 0 0 1 48 0Z" />
+                <path d="M67 55V44M83.5 60 89.3 50.7M95 72.5 104.9 67.3" />
+                <path class="wall" d="M12 88V56L34 34L56 56V88Z" />
+                <path d="M4 63 34 33 64 63M4 88H97" />
+                <path class="sun" d="M22 58H46V76H22ZM34 58V76" />
+            </svg>
+            <svg class="picture" data-part="night" viewBox="0 0 100 100" aria-hidden="true">
+                <path class="sun" d="M50 12A40 40 0 1 0 88 62A33 33 0 0 1 50 12Z" />
+                <path class="star" d="M74 11 78 20 87 24 78 28 74 37 70 28 61 24 70 20Z" />
+                <path class="star" d="M90 37 92 42 97 44 92 46 90 51 88 46 83 44 88 42Z" />
+            </svg>
+            <span id="timeOfDayText"></span>
+        </div>
+        <div class="time" id="timeText"><span id="timeMain" dir="ltr">--:--</span><span class="ampm" id="ampmText" hidden></span></div>
         <div class="date" id="dateText"></div>
     </section>
 
@@ -45,6 +67,15 @@
         <div class="row">
             <label class="label" for="language" data-text="settings.clockLanguage">Clock language</label>
             <select class="select" id="language"></select>
+        </div>
+
+        <div class="row">
+            <label class="label" for="digits" data-text="settings.digits">Numbers</label>
+            <select class="select" id="digits">
+                <option value="auto" data-text="settings.option.digitsAuto">Usual for the language</option>
+                <option value="own" data-text="settings.option.digitsOwn">Language's own</option>
+                <option value="western" data-text="settings.option.digitsWestern">0 to 9</option>
+            </select>
         </div>
 
         <div class="row">
@@ -78,6 +109,15 @@
     </div>
 
     <div class="sheet-body">
+        <div class="row">
+            <label class="label" for="layout" data-text="settings.layout">Layout</label>
+            <select class="select" id="layout">
+                <option value="full" data-text="settings.option.layoutFull">Large, with picture</option>
+                <option value="simple" data-text="settings.option.layoutSimple">Day and picture only</option>
+                <option value="classic" data-text="settings.option.layoutClassic">Classic</option>
+            </select>
+        </div>
+
         <div class="row">
             <label class="label" for="displayMode" data-text="settings.displayMode">Display type</label>
             <select class="select" id="displayMode">
@@ -181,7 +221,7 @@
         <p class="hint" data-text="settings.hint">Settings are saved on this device only.</p>
         <p class="hint" data-text="settings.lockHint">If settings are locked: press and hold the gear icon for 2 seconds. With a keyboard or remote, hold Enter.</p>
         <p class="hint" data-text="settings.lockScope">The globe button for language and place still works when settings are locked, unless you lock it too. Then hold it for 2 seconds in the same way.</p>
-        <p class="hint"><a href="privacy.html" data-text="settings.privacy">Privacy and about</a></p>
+        <p class="hint"><a href="privacy.html" data-text="settings.privacy">Privacy, licences and about</a></p>
     </div>
 </dialog>
 

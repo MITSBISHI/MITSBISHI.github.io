@@ -15,7 +15,7 @@ const FILES = vm.runInNewContext(`${read("sw.js")}\nFILES`, {
 test("the offline list holds every file the clock uses, and nothing missing", () => {
   for (const file of FILES) assert.ok(existsSync(new URL(file, root)), `${file} does not exist`);
   const needed = [
-    ...["assets/js", "assets/css", "assets/icons"].flatMap((dir) => readdirSync(new URL(dir, root)).map((f) => `${dir}/${f}`)),
+    ...["assets/js", "assets/css", "assets/fonts", "assets/icons"].flatMap((dir) => readdirSync(new URL(dir, root)).map((f) => `${dir}/${f}`)),
     ...LANGUAGES.filter((code) => code !== "en").map((code) => `config/languages/${code}.json`)
   ];
   for (const file of needed) assert.ok(FILES.includes(file), `${file} is not in the list in sw.js`);
@@ -33,6 +33,21 @@ test("both pages block outside connections", () => {
     assert.match(policy, /default-src 'none'/);
     assert.doesNotMatch(policy, /https?:|\*|unsafe/);
   }
+});
+
+test("every font is used, and has its copyright line beside the licence", () => {
+  const css = read("assets/css/styles.css");
+  const licence = read("assets/fonts/OFL.txt");
+  assert.match(licence, /SIL OPEN FONT LICENSE Version 1\.1/);
+  for (const font of readdirSync(new URL("assets/fonts", root)).filter((f) => f.endsWith(".woff2"))) {
+    assert.ok(css.includes(`../fonts/${font}`), `${font} is not used`);
+    assert.match(licence, new RegExp(`${font}\\n  Copyright `), `${font} has no copyright line`);
+  }
+});
+
+test("the large layouts have a font chosen for every language", () => {
+  const css = read("assets/css/styles.css");
+  for (const code of LANGUAGES.filter((c) => c !== "en")) assert.ok(css.includes(`:lang(${code})`), code);
 });
 
 test("every label on the page has English text", () => {

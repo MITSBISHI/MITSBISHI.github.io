@@ -2,16 +2,18 @@ import { LANGUAGES } from "./i18n.js";
 import { citiesIn, largestCity, COUNTRY_CODES } from "./place.js";
 
 const STORAGE_KEY = "dementiaClockConfig";
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 export const DEFAULTS = Object.freeze({
   schemaVersion: SCHEMA_VERSION,
+  layout: "full",
   timeFormat: "12",
-  showAmPm: true,
+  showAmPm: false,
   showSeconds: false,
   showTimeOfDay: true,
   language: "en",
   settingsLanguage: "same",
+  digits: "auto",
   displayMode: "standard",
   themeMode: "auto",
   country: "auto",
@@ -25,6 +27,8 @@ export const DEFAULTS = Object.freeze({
 });
 
 const CHOICES = {
+  layout: ["full", "simple", "classic"],
+  digits: ["auto", "own", "western"],
   timeFormat: ["12", "24"],
   language: LANGUAGES,
   settingsLanguage: ["same", ...LANGUAGES],
@@ -44,6 +48,9 @@ export function normaliseConfig(saved) {
       cfg[key] = value;
     }
   }
+  // AM/PM used to be on unless turned off. It is now off to begin with, as the
+  // clock says "Morning" or "Evening" instead, so saved clocks change once too.
+  if (!(saved.schemaVersion >= 4)) cfg.showAmPm = DEFAULTS.showAmPm;
   if (!citiesIn(cfg.country).has(cfg.city)) cfg.city = largestCity(cfg.country);
   cfg.schemaVersion = SCHEMA_VERSION;
   return cfg;
@@ -61,6 +68,14 @@ export function loadConfig() {
 /** The language for buttons and menus, which can differ from the clock's. */
 export function menuLanguage(cfg) {
   return cfg.settingsLanguage === "same" ? cfg.language : cfg.settingsLanguage;
+}
+
+// Languages usually written with 0 to 9 today, although their file has older numerals.
+const USUALLY_WESTERN = ["ta"];
+
+/** Whether the clock shows 0 to 9 in place of the language's own numerals. */
+export function usesWesternDigits(cfg) {
+  return cfg.digits === "western" || (cfg.digits === "auto" && USUALLY_WESTERN.includes(cfg.language));
 }
 
 /** Language and place are only locked along with the other settings. */
