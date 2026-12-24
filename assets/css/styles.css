@@ -120,6 +120,7 @@ html, body {
 .icon-btn {
   width: var(--btn-size);
   height: var(--btn-size);
+  padding: 0; /* iPads add space at the sides, which pushes the symbol off centre. */
   border-radius: 14px;
   border: 1px solid var(--control);
   background: transparent;
