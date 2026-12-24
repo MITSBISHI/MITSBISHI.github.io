@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 import { ENGLISH } from "../assets/js/english.js";
 import { LANGUAGES } from "../assets/js/i18n.js";
+import { COUNTRY_CODES } from "../assets/js/place.js";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -54,4 +55,18 @@ test("every label on the page has English text", () => {
   for (const [, key] of read("index.html").matchAll(/data-(?:text|label)="([^"]+)"/g)) {
     assert.ok(ENGLISH[key], `${key} is missing from english.js`);
   }
+});
+
+test("every country has an English name for browsers without their own", () => {
+  const names = JSON.parse(read("config/country_names.json"));
+  for (const code of COUNTRY_CODES) assert.ok(names[code], code);
+});
+
+// Old iPads stop at Safari 12. Anything newer needs a fallback, like those in sheets.js.
+test("the code avoids common features that Safari 12 does not have", () => {
+  const tooNew = {
+    js: /\?\.(?!\d)|\?\?|^await |Object\.hasOwn|\.replaceChildren\(|\.replaceAll\(|\.at\(/m,
+    css: /\bclamp\(|\binset(-\w+)*:|:is\(|:where\(|:has\(|@layer/
+  };
+  for (const file of FILES.filter((f) => /\.(js|css)$/.test(f))) assert.doesNotMatch(read(file), tooNew[file.split(".").pop()], file);
 });

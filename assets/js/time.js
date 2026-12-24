@@ -129,10 +129,12 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
   window.addEventListener("pageshow", tick);
   window.addEventListener("resize", tick);
   // A font that has just loaded can be wider or taller than the one it replaces.
-  document.fonts?.addEventListener?.("loadingdone", () => {
-    lastShape = "";
-    tick();
-  });
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener("loadingdone", () => {
+      lastShape = "";
+      tick();
+    });
+  }
 
   return { refresh: tick };
 }

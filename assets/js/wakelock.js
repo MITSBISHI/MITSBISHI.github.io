@@ -8,7 +8,7 @@ export function createWakeLock() {
     if (!wanted) {
       const old = lock;
       lock = null;
-      await old?.release().catch(() => {});
+      if (old) await old.release().catch(() => {});
       return;
     }
     if (pending || (lock && !lock.released)) return;

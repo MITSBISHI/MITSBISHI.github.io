@@ -25,7 +25,10 @@ export function createI18n() {
   let dict = ENGLISH;
 
   return {
-    t: (key) => dict[key] ?? ENGLISH[key] ?? key,
+    t: (key) => {
+      if (key in dict) return dict[key];
+      return key in ENGLISH ? ENGLISH[key] : key;
+    },
     /** The language that t(key) will come back in. */
     langOf: (key) => (key in dict ? lang : "en"),
     getLanguage: () => lang,

@@ -48,8 +48,7 @@ const clock = startClock({
 });
 
 hideButtonsWhenIdle();
-await loadLanguages(() => config);
-applyAll();
+loadLanguages(() => config).then(applyAll);
 
 // One change at a time, so that quick changes to both languages cannot overlap.
 function loadLanguages(getWanted) {

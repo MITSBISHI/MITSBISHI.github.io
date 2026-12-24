@@ -3,6 +3,7 @@ import { PARTS, partStarts, startKey } from "./day_parts.js";
 import { ENGLISH } from "./english.js";
 import { LANGUAGES } from "./i18n.js";
 import { citiesIn, COUNTRY_CODES } from "./place.js";
+import { createSheet, PRESS_CANCEL, PRESS_END, PRESS_START } from "./sheets.js";
 
 const HOLD_MS = 2000;
 const CONTROLS = [
@@ -14,8 +15,6 @@ const CONTROLS = [
 
 export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI18n }) {
   const byId = (id) => document.getElementById(id);
-  const settingsSheet = byId("settingsSheet");
-  const languageSheet = byId("languageSheet");
   const controls = Object.fromEntries(CONTROLS.map((key) => [key, byId(key)]));
 
   for (const code of LANGUAGES) {
@@ -26,10 +25,28 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     }
   }
 
+  // Replaces everything in a list.
+  function fill(list, options) {
+    list.textContent = "";
+    list.append(...options);
+  }
+
+  // Browsers without country names of their own, such as Safari 12, use a saved English list.
+  let savedNames = {};
+  if (!Intl.DisplayNames) {
+    fetch("config/country_names.json").then((r) => r.json()).then((names) => {
+      savedNames = names;
+      listCountries();
+      showValues();
+    }).catch((e) => console.warn(e)); // The list then shows country codes.
+  }
+
   // Country names come from the browser, in the language on show where it knows them.
   function listCountries() {
     const languages = [menuI18n.getLanguage(), "en"];
-    const names = new Intl.DisplayNames(languages, { type: "region" });
+    const names = Intl.DisplayNames
+      ? new Intl.DisplayNames(languages, { type: "region" })
+      : { of: (code) => savedNames[code] || code };
     const order = new Intl.Collator(languages);
     const options = COUNTRY_CODES
       .map((code) => new Option(names.of(code), code))
@@ -37,7 +54,7 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
 
     const list = controls.country;
     const chosen = list.value;
-    list.replaceChildren(...list.querySelectorAll("[data-text]"), ...options);
+    fill(list, [...list.querySelectorAll("[data-text]"), ...options]);
     list.value = chosen;
   }
 
@@ -46,7 +63,7 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     if (country === citiesShownFor) return;
     citiesShownFor = country;
     const names = [...citiesIn(country).keys()].sort(new Intl.Collator("en").compare);
-    controls.city.replaceChildren(...names.map((name) => new Option(name, name)));
+    fill(controls.city, names.map((name) => new Option(name, name)));
     byId("cityRow").hidden = !names.length;
   }
 
@@ -110,13 +127,6 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
 
   // --- Opening and closing ---
 
-  function open(sheet, focusEl) {
-    if (sheet.open) return;
-    showValues();
-    sheet.showModal();
-    focusEl.focus();
-  }
-
   // After a long press opens a panel, letting go must not press whatever is now under the finger.
   let held = false;
   let ignoreClicksUntil = 0;
@@ -126,22 +136,26 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     held = false;
     ignoreClicksUntil = performance.now() + 400;
   }
-  for (const type of ["pointerup", "pointercancel", "keyup"]) {
+  for (const type of [...PRESS_END, ...PRESS_CANCEL, "keyup"]) {
     window.addEventListener(type, released, true);
   }
   window.addEventListener("blur", released); // Not capturing: only when the whole window loses focus.
 
-  for (const [sheet, closeButton] of [[settingsSheet, "closeSettings"], [languageSheet, "closeLanguage"]]) {
-    sheet.addEventListener("click", (e) => {
-      if (held || performance.now() < ignoreClicksUntil) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }, true);
-    sheet.addEventListener("click", (e) => {
-      if (e.target === sheet) sheet.close(); // The area outside the panel.
-    });
-    byId(closeButton).addEventListener("click", () => sheet.close());
+  function ignoreEarlyClicks(e) {
+    if (held || performance.now() < ignoreClicksUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+  const settingsSheet = createSheet(byId("settingsSheet"), ignoreEarlyClicks);
+  const languageSheet = createSheet(byId("languageSheet"), ignoreEarlyClicks);
+  byId("closeSettings").addEventListener("click", settingsSheet.close);
+  byId("closeLanguage").addEventListener("click", languageSheet.close);
+
+  function open(sheet, focusEl) {
+    if (sheet.isOpen()) return;
+    showValues();
+    sheet.open(focusEl);
   }
 
   // A press opens the panel. When locked, the button must be held down for two seconds.
@@ -161,11 +175,11 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     button.addEventListener("click", () => {
       if (!isLocked(getConfig())) openPanel();
     });
-    button.addEventListener("pointerdown", startHold);
+    for (const type of PRESS_START) button.addEventListener(type, startHold);
     button.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && !e.repeat) startHold();
     });
-    for (const type of ["pointerup", "pointercancel", "pointerleave", "keyup", "blur"]) {
+    for (const type of [...PRESS_END, ...PRESS_CANCEL, "pointerleave", "keyup", "blur"]) {
       button.addEventListener(type, cancel);
     }
     button.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -174,5 +188,5 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
   wireOpenButton(byId("settingsButton"), (cfg) => cfg.settingsLocked, () => open(settingsSheet, byId("closeSettings")));
   wireOpenButton(byId("langButton"), isLanguageLocked, () => open(languageSheet, controls.language));
 
-  return { showValues, showLabels, isOpen: () => settingsSheet.open || languageSheet.open };
+  return { showValues, showLabels, isOpen: () => settingsSheet.isOpen() || languageSheet.isOpen() };
 }

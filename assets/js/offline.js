@@ -29,13 +29,13 @@ export async function removeOfflineCopy() {
   lastCheck = 0;
   updateReady = false;
   try {
-    const reg = await navigator.serviceWorker?.getRegistration();
-    await reg?.unregister();
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) await reg.unregister();
     for (const name of await caches.keys()) {
       if (name.startsWith(CACHE_PREFIX)) await caches.delete(name);
     }
   } catch {
-    // Nothing was saved.
+    // Nothing was saved, or this browser cannot save it.
   }
 }
 

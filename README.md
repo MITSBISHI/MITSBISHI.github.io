@@ -11,6 +11,7 @@ This is a general day and date clock, not a medical device. It shows whatever ti
 1. Open the site on the device while it is connected to the internet. Wait about a minute so that it can save itself.
 2. Use the browser's **Add to Home Screen** or **Install** option to open it full screen.
 3. Press the globe to choose the languages and place. The clock and the settings menus can be in different languages, such as a Gujarati clock with English settings. Press the gear for the display type and other settings.
+   On an iPhone or iPad, open the clock from its new icon while still online, wait another minute, and choose the settings there. The icon does not share settings or its offline copy with Safari.
 4. Turn on **Lock settings** to prevent accidental changes. To open locked settings, press and hold the gear for 2 seconds, or hold Enter on a keyboard or remote. The globe still works when settings are locked, unless you also turn on **Lock language and place too**. Then hold it in the same way.
 5. Turn off the device's own auto-lock or sleep setting. **Keep screen on** helps, but not every browser supports it.
 6. Turn off the internet and reopen the clock to check that it starts offline.
@@ -56,7 +57,8 @@ For the parts of the day and the automatic light and dark theme, sunrise and sun
 
 ## Limitations
 
-- The browser must support JavaScript modules and the `<dialog>` element. Older e-readers and TVs may not.
+- The browser must be about as new as Safari 12, from 2018, so an iPad needs iOS 12.2 or later. Older e-readers and TVs may not work.
+- Browsers that cannot name countries themselves, such as Safari before 14.1, list them in English.
 - By time zone alone, sunrise can be out by an hour or more in places far from the zone's main city.
 - The translations need checking by fluent speakers. Text that has no translation appears in English.
 - Bodo and Manipuri are hidden until their days, months and times of day are translated.
@@ -67,9 +69,10 @@ There is no build step. Serve the folder with any web server, for example `pytho
 
 - **Tests:** run `node --test` (Node 22.7 or later, nothing to install).
 - **New files:** add every file the clock needs to the list in `sw.js`, or it will be missing offline.
+- **Older browsers:** the clock supports Safari 12, so avoid newer features unless there is a fallback. `tests/offline.test.mjs` catches the common ones.
 - **English text:** edit `assets/js/english.js`. Other languages are in `config/languages`.
 - **Fonts:** Bold Noto files, one for each script, in `assets/fonts`. If you add or change one, update `OFL.txt` there too.
-- **Places:** `assets/js/places.js` is made by `tools/build_places.py` from public domain data. Edit the script, not the file.
+- **Places:** `assets/js/places.js` and `config/country_names.json` are made by `tools/build_places.py` from public domain data. Edit the script, not the files.
 - **Updates:** devices look for changes every six hours and switch over at about 3am, or when the page is hidden.
 
 ## Licences
@@ -79,4 +82,4 @@ There is no build step. Serve the folder with any web server, for example `pytho
 | Code, translations, app icon and time-of-day pictures | This project | [MIT](LICENSE) |
 | Fonts in `assets/fonts` | [Noto](https://github.com/notofonts), packaged by [Fontsource](https://fontsource.org) | [SIL Open Font License 1.1](assets/fonts/OFL.txt) |
 | Cities in `assets/js/places.js` | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | Public domain |
-| Time zones in `assets/js/places.js` | [tz database](https://www.iana.org/time-zones) | Public domain |
+| Time zones in `assets/js/places.js`, and `config/country_names.json` | [tz database](https://www.iana.org/time-zones) | Public domain |
