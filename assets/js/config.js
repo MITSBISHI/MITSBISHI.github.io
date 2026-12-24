@@ -11,6 +11,11 @@ export const DEFAULTS = Object.freeze({
   showAmPm: false,
   showSeconds: false,
   showTimeOfDay: true,
+  partTimes: "auto",
+  morningStart: "05:00",
+  afternoonStart: "12:00",
+  eveningStart: "17:00",
+  nightStart: "21:00",
   showDate: true,
   language: "en",
   settingsLanguage: "same",
@@ -27,7 +32,10 @@ export const DEFAULTS = Object.freeze({
   saveSettings: true
 });
 
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 const CHOICES = {
+  partTimes: ["auto", "own"],
   layout: ["full", "simple", "classic"],
   digits: ["auto", "own", "western"],
   timeFormat: ["12", "24"],
@@ -45,6 +53,7 @@ export function normaliseConfig(saved) {
 
   for (const key of Object.keys(DEFAULTS)) {
     const value = saved[key];
+    if (/Start$/.test(key) && !CLOCK_TIME.test(value)) continue;
     if (CHOICES[key] ? CHOICES[key].includes(value) : typeof value === typeof DEFAULTS[key]) {
       cfg[key] = value;
     }

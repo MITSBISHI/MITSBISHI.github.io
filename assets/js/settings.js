@@ -1,4 +1,5 @@
 import { isLanguageLocked } from "./config.js";
+import { PARTS, partStarts, startKey } from "./day_parts.js";
 import { ENGLISH } from "./english.js";
 import { LANGUAGES } from "./i18n.js";
 import { citiesIn, COUNTRY_CODES } from "./place.js";
@@ -6,7 +7,7 @@ import { citiesIn, COUNTRY_CODES } from "./place.js";
 const HOLD_MS = 2000;
 const CONTROLS = [
   "layout", "digits",
-  "timeFormat", "showAmPm", "showSeconds", "showTimeOfDay", "showDate", "language", "settingsLanguage", "displayMode", "themeMode",
+  "timeFormat", "showAmPm", "showSeconds", "showTimeOfDay", "showDate", "partTimes", ...PARTS.map(startKey), "language", "settingsLanguage", "displayMode", "themeMode",
   "country", "city", "tvMode", "touchMode", "keepAwake", "settingsLocked", "languageLocked",
   "saveSettings"
 ];
@@ -54,7 +55,14 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     listCities(cfg.country);
     for (const [key, el] of Object.entries(controls)) {
       if (el.type === "checkbox") el.checked = cfg[key];
-      else el.value = cfg[key];
+      else if (el.type !== "time") el.value = cfg[key];
+    }
+    // These show the times in use today, even when they are automatic.
+    const starts = partStarts(cfg, new Date());
+    for (const part of PARTS) {
+      const el = controls[startKey(part)];
+      if (el.value !== starts[part]) el.value = starts[part]; // Setting it again would interrupt typing.
+      el.disabled = cfg.partTimes !== "own";
     }
     // Grey out choices that have no effect at the moment.
     const noTime = cfg.layout === "simple";
@@ -66,7 +74,8 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
     controls.digits.disabled = noTime;
     controls.tvMode.disabled = cfg.layout !== "classic"; // The others always fill the screen.
     controls.themeMode.disabled = cfg.displayMode !== "standard";
-    controls.country.disabled = cfg.displayMode !== "standard" || cfg.themeMode !== "auto";
+    const themeFollowsSun = cfg.displayMode === "standard" && cfg.themeMode === "auto";
+    controls.country.disabled = !themeFollowsSun && cfg.partTimes !== "auto";
     controls.city.disabled = controls.country.disabled;
     controls.languageLocked.disabled = !cfg.settingsLocked;
     byId("placeHint").hidden = !controls.country.disabled;
@@ -89,7 +98,9 @@ export function createSettings({ getConfig, onChange, onReset, clockI18n, menuI1
   }
 
   for (const [key, el] of Object.entries(controls)) {
+    if (el.type === "time") el.addEventListener("blur", showValues); // Puts back a time left unfinished.
     el.addEventListener("change", () => {
+      if (el.type === "time" && !el.value) return;
       onChange(key, el.type === "checkbox" ? el.checked : el.value);
     });
   }

@@ -34,16 +34,3 @@ export function formatDate(date, i18n, westernDigits) {
     .replace("{year}", String(date.getFullYear()));
   return localDigits(text, i18n, westernDigits);
 }
-
-/** Returns "morning", "afternoon", "evening" or "night". */
-export function partOfDay(date) {
-  const h = date.getHours();
-  if (h >= 5 && h < 12) return "morning";
-  if (h >= 12 && h < 17) return "afternoon";
-  if (h >= 17 && h < 21) return "evening";
-  return "night";
-}
-
-export function getTimeOfDay(date, i18n) {
-  return i18n.t(`timeofday.${partOfDay(date)}`);
-}

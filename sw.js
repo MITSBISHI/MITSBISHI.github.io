@@ -24,6 +24,7 @@ const FILES = [
   "assets/icons/icon-maskable-512.png",
   "assets/js/app.js",
   "assets/js/config.js",
+  "assets/js/day_parts.js",
   "assets/js/display.js",
   "assets/js/english.js",
   "assets/js/i18n.js",
