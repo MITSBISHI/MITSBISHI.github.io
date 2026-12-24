@@ -155,6 +155,11 @@ test("AM/PM turns off once for older saved clocks, and is then left alone", () =
   assert.equal(normaliseConfig({ schemaVersion: 4, showAmPm: true }).showAmPm, true);
 });
 
+test("the date shows unless it is turned off, including on clocks saved before the switch existed", () => {
+  assert.equal(normaliseConfig({ schemaVersion: 4, layout: "full" }).showDate, true);
+  assert.equal(normaliseConfig({ schemaVersion: 4, showDate: false }).showDate, false);
+});
+
 test("an unknown country or city falls back to something that works", () => {
   assert.equal(normaliseConfig({ country: "ZZ", city: "Nowhere" }).country, "auto");
   assert.equal(normaliseConfig({ country: "constructor" }).country, "auto");

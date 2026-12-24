@@ -27,6 +27,8 @@ In the first two, the gear and globe hide after 10 seconds. Touch the screen, mo
 
 The pictures mark the part of the day, not the weather or sunset: morning from 5am, afternoon from noon, evening from 5pm and night from 9pm. They have not been tested with people who have dementia, so check that they make sense to the person using the clock.
 
+**Show date**, in settings, can be turned off. In the large layout, the other lines then grow to fill the space on wide screens. On an upright phone they already reach both sides, so they stay the same size. The day of the week stays.
+
 **Numbers**, under the globe, switches between a language's own numerals and 0 to 9. Tamil starts with 0 to 9.
 
 ## Display types
