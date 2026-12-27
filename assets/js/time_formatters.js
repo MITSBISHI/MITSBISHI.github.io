@@ -34,3 +34,8 @@ export function formatDate(date, i18n, westernDigits) {
     .replace("{year}", String(date.getFullYear()));
   return localDigits(text, i18n, westernDigits);
 }
+
+/** All ten digits, as the clock shows them. */
+export function formatDigits(i18n, westernDigits) {
+  return localDigits("0123456789", i18n, westernDigits);
+}

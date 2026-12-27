@@ -1,6 +1,7 @@
 import { usesWesternDigits } from "./config.js";
 import { partOfDay, partStarts } from "./day_parts.js";
-import { formatTime, formatDay, formatDate } from "./time_formatters.js";
+import { fitTablet, isTabletShape } from "./fit.js";
+import { formatTime, formatDay, formatDate, formatDigits } from "./time_formatters.js";
 
 // Only touch the page when the words change. This matters most for e-ink.
 function setText(el, text) {
@@ -75,6 +76,88 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
     for (const line of sizes) line.el.style.setProperty("--line", `${line.font * size * shrink(line, size)}px`);
   }
 
+  const canvas = document.createElement("canvas").getContext("2d");
+
+  // The width of some text, and how far its ink goes above and below the baseline.
+  function measureInk(text, font) {
+    canvas.font = `700 100px ${font}`;
+    const m = canvas.measureText(text);
+    const known = m.actualBoundingBoxAscent > 0;
+    return {
+      width: m.width / 100,
+      above: known ? m.actualBoundingBoxAscent / 100 : 1,
+      below: known ? Math.max(0, m.actualBoundingBoxDescent) / 100 : 0.4
+    };
+  }
+
+  // Where the baseline is in a line one unit high.
+  function findBaseline() {
+    const mark = document.createElement("span");
+    mark.className = "baseline-mark";
+    els.day.append(mark);
+    const baseline = (mark.getBoundingClientRect().bottom - els.day.getBoundingClientRect().top) / 100;
+    mark.remove();
+    return baseline;
+  }
+
+  // Fits everything again once the font for these words has loaded, as its letters can be
+  // wider or taller than the ones it replaces. Safari 12 has no event for this, and can
+  // wrongly say that a font is ready, so always ask. It also loads only the first font in
+  // a list, so ask for each one.
+  let fontAskedFor = "";
+  function refitWhenFontLoads() {
+    if (!document.fonts || !document.fonts.load) return;
+    const family = getComputedStyle(els.clock).fontFamily;
+    if (family === fontAskedFor) return;
+    fontAskedFor = family;
+    const text = els.clock.textContent;
+    Promise.all(family.split(",").map((f) => document.fonts.load(`700 100px ${f}`, text))).then(() => {
+      lastShape = "";
+      tick();
+    }).catch(() => {}); // The clock carries on with a font from the device.
+  }
+
+  // Sizes and places everything for an iPad on its side. See fit.js.
+  function fitToTablet(cfg, digits) {
+    els.clock.dataset.measuring = "true"; // Every line at 100px. See styles.css.
+    const font = getComputedStyle(els.clock).fontFamily;
+    const baseline = findBaseline();
+    const measure = (el) => ({ ...measureInk(el.textContent, font), width: el.offsetWidth / 100 });
+
+    // Leave room for the widest and tallest digits, so that the size never changes as time passes.
+    const main = els.timeMain.textContent;
+    const widest = Math.max(...[...digits].map((d) => measureInk(d, font).width));
+    const room = [...main].reduce((sum, c) => sum + (c === ":" ? measureInk(c, font).width : widest), 0);
+    const time = measureInk(`${digits}:`, font);
+    time.width = els.time.offsetWidth / 100 + Math.max(0, room - els.timeMain.offsetWidth / 100);
+
+    const placed = fitTablet({
+      day: measure(els.day),
+      part: els.timeOfDay.hidden ? null : measure(els.timeOfDayText),
+      time,
+      date: els.date.hidden ? null : measure(els.date)
+    }, els.clock.clientWidth, els.clock.clientHeight, {
+      rtl: getComputedStyle(els.clock).direction === "rtl",
+      margin: cfg.displayMode === "oled" ? 10 : 0 // OLED screens move the clock by up to 10 pixels.
+    });
+    delete els.clock.dataset.measuring;
+
+    const put = (el, size, middle, top) => {
+      el.style.setProperty("--size", `${size}px`);
+      el.style.setProperty("--middle", `${middle}px`);
+      el.style.setProperty("--top", `${top}px`);
+    };
+    for (const [key, el] of [["day", els.day], ["part", els.timeOfDayText], ["time", els.time], ["date", els.date]]) {
+      const p = placed[key];
+      if (p) put(el, p.size, p.middle, p.baseline - baseline * p.size);
+    }
+    if (placed.picture) {
+      for (const el of els.timeOfDay.querySelectorAll(".picture")) {
+        put(el, placed.picture.size, placed.picture.middle, placed.picture.top);
+      }
+    }
+  }
+
   function render(now) {
     const cfg = getConfig();
     const westernDigits = usesWesternDigits(cfg);
@@ -105,7 +188,13 @@ export function startClock({ els, getConfig, i18n, onMinute }) {
     if (!changed && shape === lastShape) return;
     const isNew = shape !== lastShape;
     lastShape = shape;
+    if (isNew && cfg.layout !== "classic") refitWhenFontLoads();
+    const tablet = cfg.layout === "full" && isTabletShape(els.clock.clientWidth, els.clock.clientHeight);
+    els.clock.dataset.shape = tablet ? "tablet" : "";
     if (cfg.layout === "classic") fitClassic(isNew);
+    else if (tablet) {
+      if (isNew) fitToTablet(cfg, formatDigits(i18n, westernDigits));
+    }
     else fitLarge(isNew);
   }
 

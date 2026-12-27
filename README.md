@@ -24,6 +24,8 @@ This is a general day and date clock, not a medical device. It shows whatever ti
 | Day and picture only | The day and the part of the day with a picture, for people who find the time confusing. |
 | Classic | The original layout, with the time first and no picture. |
 
+On a screen shaped like an iPad on its side, the large layout puts a bigger picture beside the day and the part of the day, with the time below. It works out the sizes from the screen and the words on show. Other screens keep the four lines.
+
 In the first two, the gear and globe hide after 10 seconds. Touch the screen, move the mouse or press a key to bring them back.
 
 The word and picture for the part of the day follow the sun, using the place under the globe:
