@@ -279,6 +279,36 @@ html, body {
 :root:not([data-layout="classic"]) .clock[data-part="evening"] .picture[data-part="evening"],
 :root:not([data-layout="classic"]) .clock[data-part="night"] .picture[data-part="night"] { display: block; }
 
+/* On a screen shaped like an iPad on its side, time.js places everything itself. */
+:root[data-layout="full"] .clock[data-shape="tablet"] { display: block; }
+:root[data-layout="full"] .clock[data-shape="tablet"] > .timeofday { display: block; }
+
+:root[data-layout="full"] .clock[data-shape="tablet"] > :not(.timeofday),
+:root[data-layout="full"] .clock[data-shape="tablet"] #timeOfDayText {
+  position: absolute;
+  top: var(--top, 0);
+  left: var(--middle, 50%);
+  transform: translateX(-50%);
+  font-size: var(--size, 10vh);
+  line-height: 1;
+}
+
+:root[data-layout="full"] .clock[data-shape="tablet"] .picture {
+  position: absolute;
+  top: var(--top, 0);
+  left: var(--middle, 50%);
+  transform: translateX(-50%);
+  width: var(--size, 0);
+  height: var(--size, 0);
+  margin: 0;
+}
+
+/* time.js measures the words at this size, then removes it again. */
+:root[data-layout="full"] .clock[data-measuring] > :not(.timeofday),
+:root[data-layout="full"] .clock[data-measuring] #timeOfDayText { font-size: 100px; }
+
+.baseline-mark { display: inline-block; }
+
 /* The buttons sit over the large layouts, and hide when nobody is using them. */
 :root:not([data-layout="classic"]) .topbar { position: relative; z-index: 1; pointer-events: none; }
 :root:not([data-layout="classic"]) .icon-btn { background: var(--bg); }

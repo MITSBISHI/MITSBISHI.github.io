@@ -28,6 +28,7 @@ const FILES = [
   "assets/js/day_parts.js",
   "assets/js/display.js",
   "assets/js/english.js",
+  "assets/js/fit.js",
   "assets/js/i18n.js",
   "assets/js/idle.js",
   "assets/js/offline.js",
